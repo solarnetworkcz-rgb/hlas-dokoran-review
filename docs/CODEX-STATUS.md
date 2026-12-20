@@ -16,7 +16,7 @@ Aktualizováno: 2026-07-14 (cloud task)
 - Playwright lokálně přes HTTP: `PASS` spuštěním serveru `python3 -m http.server 8765 --bind 127.0.0.1` a `python3 scripts/playwright_smoke.py` — 200 na `/prototype/`, přítomné main/title/navigace, skip link dosažitelný klávesnicí, bez horizontálního přetoku při šířkách 1280 a 390 px. Test vyžaduje Python Playwright a Chromium; lze nastavit cestu přes `CHROMIUM_PATH`.
 - GitHub Actions `Prototype smoke checks`: `PASS`, run 50605926707 (PR #3), Chromium instalace + statická a browser kontrola.
 - Starý CircleCI status: `FAIL` — “No configuration was found in your project”. Tento repozitář používá branch-based Pages a nemá CircleCI config; nový GitHub Actions check prošel.
-- Blogger feed: `PASS` — veřejný Pages Atom feed nahlásil 62 stránek (7 read-only požadavků) a Posts feed 1 příspěvek. Všechny položky jsou v `docs/MIGRATION-URL-INVENTORY.csv` a výslovně nezkontrolované. Sitemap obsahovala pouze jednu URL. Média nejsou pokryta.
+- Blogger feed: `PASS` — Pages Atom feed nahlásil 62 stránek (7 read-only požadavků) a Posts feed 1 příspěvek. GET kontrola všech 63 inventarizovaných URL vrátila HTTP 200. Všechny položky jsou v `docs/MIGRATION-URL-INVENTORY.csv` a obsah zůstává nezkontrolovaný. Sitemap obsahovala pouze jednu URL. Média nejsou pokryta.
 - Build není relevantní (samostatný HTML soubor bez build systému). Lighthouse a Vercel preview: `NOT RUN`.
 - Produkční Blogger, DNS a hlavní větev nebyly upraveny.
 
