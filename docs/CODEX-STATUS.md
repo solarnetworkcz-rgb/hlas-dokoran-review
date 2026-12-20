@@ -28,3 +28,7 @@ Aktualizováno: 2026-07-14 (cloud task)
 4. Než se z prototypu stane samostatná aplikace, potvrdit, že kanonický zdroj není jinde; dostupné stopy nyní ukazují pouze tento statický prototyp.
 
 Žádné současné termíny, ceny, citace ani zdravotní tvrzení nebyly doplněny. Kontaktní proces zůstává e-mailový a záloha až po potvrzení místa.
+
+## Cloud onboarding konfigurace
+
+Draft konfigurace byl uložen pro oba checkouty s přesnými SHA, reprodukovatelným install skriptem (Playwright 1.62.0 + Chromium v `/tmp`) a start instrukcemi. Draft vyžaduje publikaci přes environment settings; uložením nebyl nový runtime ani další task změněn. Po každé změně zdrojové větve je potřeba repozitářový pin v draftu aktualizovat.
