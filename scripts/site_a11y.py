@@ -18,6 +18,7 @@ ROUTES = [
     "/kontakt/",
     "/404.html",
 ]
+THEMES = ("original", "editorial", "atelier")
 
 if not AXE_SCRIPT.is_file():
     raise SystemExit(f"axe-core is missing: {AXE_SCRIPT}")
@@ -27,20 +28,34 @@ with sync_playwright() as p:
     executable = environ.get("CHROMIUM_PATH")
     browser = p.chromium.launch(headless=True, executable_path=executable, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1280, "height": 900})
-    for route in ROUTES:
-        response = page.goto(BASE_URL + route, wait_until="domcontentloaded")
-        assert response and response.status == 200, f"{route} must return HTTP 200"
-        page.add_script_tag(path=str(AXE_SCRIPT))
-        result = page.evaluate("""async () => await axe.run(document, {
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
-        })""")
-        for violation in result["violations"]:
-            for node in violation["nodes"]:
-                summary = node.get("failureSummary") or violation["help"]
-                issues.append(
-                    f"{route}: {violation['id']} ({violation['impact']}) "
-                    f"at {', '.join(node['target'])}: {summary}"
-                )
+    for theme in THEMES:
+        for route in ROUTES:
+            response = page.goto(BASE_URL + route + f"?style={theme}", wait_until="domcontentloaded")
+            assert response and response.status == 200, f"{route} ({theme}) must return HTTP 200"
+            page.add_script_tag(path=str(AXE_SCRIPT))
+            result = page.evaluate("""async () => await axe.run(document, {
+              runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+            })""")
+            for violation in result["violations"]:
+                for node in violation["nodes"]:
+                    summary = node.get("failureSummary") or violation["help"]
+                    issues.append(
+                        f"{route} ({theme}): {violation['id']} ({violation['impact']}) "
+                        f"at {', '.join(node['target'])}: {summary}"
+                    )
+
+            if route == "/":
+                page.locator(".theme-switcher summary").click()
+                open_result = page.evaluate("""async () => await axe.run(document, {
+                  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+                })""")
+                for violation in open_result["violations"]:
+                    for node in violation["nodes"]:
+                        summary = node.get("failureSummary") or violation["help"]
+                        issues.append(
+                            f"{route} ({theme}, style menu open): {violation['id']} ({violation['impact']}) "
+                            f"at {', '.join(node['target'])}: {summary}"
+                        )
     browser.close()
 
 if issues:
@@ -48,4 +63,4 @@ if issues:
     print("\n".join(f"- {issue}" for issue in issues))
     raise SystemExit(1)
 
-print(f"PASS: axe-core WCAG 2.1 A/AA: {len(ROUTES)} routes, 0 violations")
+print(f"PASS: axe-core WCAG 2.1 A/AA: {len(ROUTES)} routes, {len(THEMES)} themes, open style menus, 0 violations")

@@ -15,6 +15,11 @@ ROUTES = [
     "/kontakt/",
     "/404.html",
 ]
+THEMES = {
+    "original": "Jemný",
+    "editorial": "Editorial",
+    "atelier": "Ateliér",
+}
 
 with sync_playwright() as p:
     executable = environ.get("CHROMIUM_PATH")
@@ -90,15 +95,41 @@ with sync_playwright() as p:
     assert page.get_by_role("heading", name="Objevte svůj hlas. Otevřete svůj svět.").count() == 1
     assert page.get_by_text("žádná potvrzená budoucí akce").count() == 1
 
-    page.set_viewport_size({"width": 390, "height": 844})
-    for route in ROUTES:
-        page.goto(BASE_URL + route, wait_until="domcontentloaded")
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"mobile overflow on {route}"
+    for theme, label in THEMES.items():
+        response = page.goto(BASE_URL + f"/?style={theme}", wait_until="domcontentloaded")
+        assert response and response.status == 200, f"direct {theme} style URL must return HTTP 200"
+        assert page.locator("html").get_attribute("data-theme") == theme, f"direct {theme} style must apply before render"
+        assert page.locator(f'[data-theme-choice="{theme}"]').get_attribute("aria-pressed") == "true", f"{theme} must be announced as selected"
+        assert page.locator("#theme-switcher-current").inner_text() == label, f"theme summary must show {label}"
+
+    page.evaluate("localStorage.setItem('mon-akirah-style', 'atelier')")
+    page.goto(BASE_URL + "/?style=editorial", wait_until="domcontentloaded")
+    assert page.locator("html").get_attribute("data-theme") == "editorial", "direct style must take precedence over a saved style"
+    page.goto(BASE_URL + "/?style=original", wait_until="domcontentloaded")
+    page.locator(".theme-switcher summary").click()
+    page.locator('[data-theme-choice="atelier"]').click()
+    assert page.locator("html").get_attribute("data-theme") == "atelier", "theme choice must apply immediately"
+    assert page.evaluate("localStorage.getItem('mon-akirah-style')") == "atelier", "theme choice must persist"
+    assert page.url.endswith("?style=atelier"), "selected style should have a shareable URL"
+    assert not page.locator(".theme-switcher").evaluate("element => element.open"), "theme panel should close after selection"
+    page.get_by_role("navigation", name="Hlavní navigace").get_by_role("link", name="Akce").click()
+    assert page.locator("html").get_attribute("data-theme") == "atelier", "theme choice must persist between routes"
+
+    page.set_viewport_size({"width": 320, "height": 800})
+    for theme in THEMES:
+        for route in ROUTES:
+            response = page.goto(BASE_URL + route + f"?style={theme}", wait_until="domcontentloaded")
+            assert response and response.status == 200, f"{route} must render with {theme} at a narrow viewport"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"320px overflow on {route} ({theme})"
+    page.goto(BASE_URL + "/?style=atelier", wait_until="domcontentloaded")
+    page.locator(".theme-switcher summary").click()
+    panel = page.locator(".theme-switcher__panel").bounding_box()
+    assert panel and panel["x"] >= 0 and panel["x"] + panel["width"] <= 320, "theme panel must remain inside a 320px viewport"
 
     assert not errors, f"browser console errors: {errors}"
     browser.close()
 
 print(
     f"PASS: nine routes, {len(local_targets)} local links/assets, {len(fragment_targets)} deep links, "
-    "headings, navigation, keyboard, noindex, desktop/mobile layout and no browser errors"
+    "headings, navigation, keyboard, noindex, three persistent themes at 320px, and no browser errors"
 )
