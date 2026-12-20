@@ -1,6 +1,6 @@
 # Předání pro další Codex — Mon Akirah / Hlas Dokořán
 
-Stav ověřený 20. 12. 2026, 20:30 UTC. UI změny jsou v commitu `61d8a77c30bb0f311db54a6b19859e7362998e3b`; případný navazující commit aktualizuje jen tento handoff a stavový dokument. [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) zůstává otevřený jako draft a neproběhl merge.
+Stav ověřený 20. 12. 2026, 21:32 UTC. Nejnovější kódová změna rozšiřuje kontroly tří stylů; commit `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) zůstává otevřený jako draft a neproběhl merge.
 
 ## Repo a návrh
 
@@ -19,14 +19,17 @@ Stav ověřený 20. 12. 2026, 20:30 UTC. UI změny jsou v commitu `61d8a77c30bb0
 - Kontakt je přenesen z původního veřejného webu a musí se před produkcí znovu potvrdit. E-mailová přihláška žádá název akce, jméno a příjmení, e-mail a telefon; na zálohu se čeká do potvrzení místa.
 - Galerie čeká na skutečné fotografie se souhlasem. Hudba nemá externí nahrávky ani obal alba bez potvrzených práv. Theta Healing neobsahuje zdravotní tvrzení a není prezentován jako zdravotní péče.
 
-## Nejnovější ověření na `61d8a77`
+## Nejnovější ověření stylů na `4bc3bd6`
 
 - `npm run check`: PASS, 0 diagnostik.
 - `npm run build`: PASS, 9 statických rout.
 - `git diff --check`: PASS.
-- GitHub Actions push run [50675972025](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50675972025) a PR run [50675976448](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50675976448) jsou SUCCESS na přesném SHA.
-- Chráněný Vercel preview má deployment `dpl_Ek5Wp3MYEzKbmi1DgYAiZx767yar`, stav READY, commit `61d8a77`. Všech devět rout vrátilo HTTP 200; stránky obsahují všechny tři volby stylu a kód pro přímé načtení stylu z query parametru.
-- Vizuální screenshot se nepodařilo pořídit: systémový Chromium se v tomto prostředí zasekl a desktopový ovladač nebyl dostupný. Build a HTTP kontrola proběhly, ale interaktivní vizuální kontrola zůstává neprovedená.
+- `npm ci`: PASS, 270 balíčků; `npm run check`: PASS, 0 diagnostik; `npm test`: PASS, 4/4; `npm run build`: PASS, 9 statických rout.
+- `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_smoke.py`: PASS, 9 rout, přímé URL stylů, uložení a přechod mezi routami, všechny styly při šířce 320 px a bez chyb konzole.
+- `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_a11y.py`: PASS, WCAG 2.1 A/AA axe kontrola 27 kombinací rout a stylů plus 3 otevřené nabídky stylů, 0 porušení.
+- Desktopové snímky Editorial a Ateliér a mobilní snímek Ateliéru byly pořízeny a vizuálně zkontrolovány.
+- GitHub Actions push run [50682800295](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682800295) a PR run [50682805197](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682805197) — oba SUCCESS na přesném SHA `4bc3bd6`.
+- Chráněný Vercel preview má deployment `dpl_Fdhk316PH3DXzfifHRCruMJAoeAZ`, stav READY, přesný commit `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`: [preview URL](https://hlas-dokoran-preview-9fkof2xpl-solarnetworkcz-4760.vercel.app/). Přístup zůstává chráněný týmovým SSO.
 
 ## Historické lokální ověření aplikace na `055415c`
 
@@ -49,6 +52,14 @@ V dalším terminálu z kořene repozitáře spusť `python3 scripts/check_proto
 
 ## Preview a hranice
 
-- Vercel projekt `hlas-dokoran-preview` (`prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, tým `solarnetworkcz-4760`). Aktuální READY deployment `dpl_Ek5Wp3MYEzKbmi1DgYAiZx767yar`, [chráněná URL](https://hlas-dokoran-preview-lsxyipemo-solarnetworkcz-4760.vercel.app/), přesný SHA `61d8a77`. Všech 9 cest vrátilo HTTP 200; meta `noindex,nofollow` zůstává zachované.
+- Vercel projekt `hlas-dokoran-preview` (`prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, tým `solarnetworkcz-4760`). Aktuální READY deployment `dpl_Fdhk316PH3DXzfifHRCruMJAoeAZ`, [chráněná URL](https://hlas-dokoran-preview-9fkof2xpl-solarnetworkcz-4760.vercel.app/), přesný SHA `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. Meta `noindex,nofollow` zůstává zachované.
 - Lokální `VYVOJ_POLICY.json` stále uvádí Pages jako publikační cíl a Actions jako nepotřebné, zatímco aplikace používá izolovaný Vercel preview. Nerozšiřuj to do produkce bez rozhodnutí vlastníka. Vercel preview může fungovat bez této změny.
 - Neprováděj merge, produkční deploy, změnu DNS/domény ani úpravu Bloggeru. Před ostrým spuštěním je potřeba redakční přejímka textů, kontaktu, aktuální nabídky, odkazů a médií a vypnutí `noindex` až po výslovném souhlasu.
+
+## Zbývající práce
+
+- **Bez zásahu provozovatelky:** potvrdit texty, současný kontakt, nabídku, externí odkazy a případné ceny; dodat reálné fotografie/nahrávky s potvrzenými právy; doplnit potvrzené budoucí termíny.
+- **Migrace:** inventář obsahuje 63 starých Blogger URL, ale ověření obsahu a finální cíle přesměrování jsou otevřené. Projdi zdrojové stránky a média, připrav návrh URL → nová stránka a označ si nejasné nebo zastaralé stránky; nepřidávej živé redirecty před schválením mapy.
+- **Platforma:** lokální `VYVOJ_POLICY.json` uvádí Pages a vypnuté Actions, zatímco izolovaný náhled je na Vercelu. Vlastník musí určit produkční cíl před jakoukoli změnou publikační cesty.
+- **Přejímka:** po dokončení owner blokátorů aktualizovat Issue #4 a PR #3. Draft nechat otevřený; neprovádět merge, produkční deploy, DNS ani Blogger změnu.
+- **Další bezpečné vylepšení:** až budou potvrzené údaje o nabídkách a akcích, doplnit na jejich kartách jednotné praktické informace (délka, místo/online, cena, registrace) a ověřit je s provozovatelkou.

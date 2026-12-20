@@ -1,6 +1,6 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Stav ověřený 20. 12. 2026, 20:30 UTC. UI změny jsou v commitu `61d8a77c30bb0f311db54a6b19859e7362998e3b` a tento SHA je nasazený do Vercel preview. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
+Stav ověřený 20. 12. 2026, 21:32 UTC. Nejnovější kódová změna rozšiřuje browser a přístupnostní kontroly pro tři vizuální styly; je v commitu `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
 
 ## Repo, větev a přejímací hranice
 
@@ -21,14 +21,17 @@ Stav ověřený 20. 12. 2026, 20:30 UTC. UI změny jsou v commitu `61d8a77c30bb0
 - Veřejný e-mail `hlasdokoran@seznam.cz` i starší nabídky a odkazy čekají na potvrzení provozovatelkou. Theta Healing je bez zdravotních tvrzení a nenahrazuje zdravotní péči.
 - Všechny stránky zachovávají `noindex,nofollow`.
 
-## Ověření poslední změny na `61d8a77`
+## Ověření změny stylových kontrol na `4bc3bd6`
 
 - `npm run check`: PASS, 0 chyb, varování a hints.
 - `npm run build`: PASS, 9 statických rout.
 - `git diff --check`: PASS.
-- GitHub Actions push run [50675972025](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50675972025) a PR run [50675976448](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50675976448) — oba SUCCESS na přesném SHA.
-- Vercel preview pro tento SHA je READY. Přes chráněný Vercel přístup všech 9 rout vrátilo HTTP 200; stránky obsahují ovládání tří stylů a přímé načtení stylu z query parametru.
-- Prohlížečové snímkování se v tomto Cloud prostředí nepodařilo spustit (Chromium se zasekl; desktopový ovladač nebyl dostupný). HTTP/build ověření nenahrazuje vizuální kontrolu v interaktivním prohlížeči.
+- `npm ci`: PASS, 270 balíčků; `npm run check`: PASS, 0 diagnostik; `npm test`: PASS, 4/4; `npm run build`: PASS, 9 statických rout.
+- `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_smoke.py`: PASS, 9 rout, přímé URL stylů, uložení a přechod mezi routami, kontrola všech 3 stylů při šířce 320 px a bez chyb konzole.
+- `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_a11y.py`: PASS, WCAG 2.1 A/AA axe kontrola 27 kombinací rout a stylů plus 3 otevřené nabídky stylů, 0 porušení.
+- Desktopové snímky Editorial a Ateliér a mobilní snímek Ateliéru byly pořízeny a vizuálně zkontrolovány; mobilní rozvržení se skládá bez horizontálního přetečení.
+- GitHub Actions push run [50682800295](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682800295) a PR run [50682805197](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682805197) — oba SUCCESS na přesném SHA `4bc3bd6`.
+- Vercel preview pro tento SHA je READY: deployment `dpl_Fdhk316PH3DXzfifHRCruMJAoeAZ`, URL `https://hlas-dokoran-preview-9fkof2xpl-solarnetworkcz-4760.vercel.app/`, projekt `hlas-dokoran-preview`. Deployment je chráněný týmovým SSO.
 
 ## Historické ověření aplikace na `055415c`
 
@@ -46,10 +49,22 @@ Stav ověřený 20. 12. 2026, 20:30 UTC. UI změny jsou v commitu `61d8a77c30bb0
 ## Vercel preview
 
 - Projekt `hlas-dokoran-preview`, ID `prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, tým `solarnetworkcz-4760`; nasazení je mimo produkční target.
-- Aktuální commit `61d8a77` má READY deployment `dpl_Ek5Wp3MYEzKbmi1DgYAiZx767yar` na přesné větvi a SHA. [Otevřít chráněný preview](https://hlas-dokoran-preview-lsxyipemo-solarnetworkcz-4760.vercel.app/).
-- Ověřený HTTP smoke přes autentizovaný Vercel přístup: všech 9 rout HTTP 200, správné titulky, tři volby stylu a zachované meta `noindex,nofollow`.
-- Dřívější preview `055415c` zůstává historickou kontrolou; aktuální preview `61d8a77` je samostatné nasazení.
+- Aktuální commit `4bc3bd6` má READY deployment `dpl_Fdhk316PH3DXzfifHRCruMJAoeAZ` na přesné větvi a SHA. [Otevřít chráněný preview](https://hlas-dokoran-preview-9fkof2xpl-solarnetworkcz-4760.vercel.app/).
+- Ověřený HTTP smoke přes autentizovaný Vercel přístup byl spuštěn na dřívějším UI SHA `61d8a77`: všech 9 rout HTTP 200, správné titulky, tři volby stylu a zachované meta `noindex,nofollow`. Novější commit `4bc3bd6` mění pouze testovací skripty; nový deployment je READY, ale chráněné HTTP kontroly nebyly po jeho vytvoření zopakovány.
+- Dřívější preview `055415c` a `61d8a77` zůstávají historickými kontrolami; aktuální preview je `4bc3bd6`.
 - Vercel SSO zůstává zapnuté; preview se zobrazuje uživatelům s přístupem k týmu. Produkční deployment, vlastní doména a indexace nebyly změněny.
+
+## Zbývající úkoly a blokátory
+
+| Oblast | Stav | Další krok |
+| --- | --- | --- |
+| Web, tři styly, responzivita a přístupnostní/browser regresní kontroly | Hotovo pro draft | Zachovat běh kontrol v CI; případné další připomínky řešit proti preview. |
+| Texty, e-mail, nabídka a externí odkazy | Čeká na provozovatelku | Potvrdit aktuálnost a přesné znění. |
+| Kalendář | Bez potvrzených budoucích akcí | Doplnit pouze ověřené termíny, cenu, místo a registrační pokyny. |
+| Fotografie, obal alba a audio/video | Chybí ověřený souhlas/licence | Dodat vybrané originály a potvrdit oprávnění k jejich zveřejnění. |
+| Migrace 63 Blogger URL | URL inventář existuje, obsahová kontrola a přesměrování čekají | Projít zdrojové stránky a média, potvrdit cíle pro každou URL a až potom navrhnout 301 mapu. |
+| Produkční cíl | Konflikt lokální policy (Pages/Actions) a preview (Vercel) | Vlastník určí platformu a schválí publikaci; do té doby zůstává pouze chráněný preview a `noindex,nofollow`. |
+| Přejímka a release | Záměrně neuzavřeno | Draft PR #3 ponechat otevřený; merge, produkce, DNS a Blogger vyžadují samostatnou výslovnou přejímku. |
 
 ## Před případnou produkční publikací
 
