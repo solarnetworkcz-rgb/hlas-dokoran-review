@@ -28,7 +28,7 @@ def main():
     p = Audit(); p.feed(source)
     errors = []
     if p.lang != "cs": errors.append("document language must be cs")
-    for required in ("obsah", "uvod", "o-mne", "nabidka", "hudba", "akce", "kontakt"):
+    for required in ("obsah", "uvod", "o-mne", "nabidka", "hudba", "theta", "akce", "galerie", "kontakt"):
         if required not in p.ids: errors.append(f"missing required id: {required}")
     for href in p.hrefs:
         if href.startswith("/") and not href.startswith(BASE): errors.append(f"root-relative Pages-unsafe URL: {href}")
@@ -36,6 +36,8 @@ def main():
     if 'name="robots" content="noindex,nofollow"' not in source: errors.append("prototype must stay noindex")
     if re.search(r"<form\b|<script\b", source, re.I): errors.append("unexpected form or script in static prototype")
     if "hlasdokoran@seznam.cz" not in source: errors.append("contact address missing")
+    if "náhradou lékařské diagnostiky či léčby" not in source: errors.append("Theta Healing health-care disclaimer missing")
+    if "nemáme potvrzené fotografie" not in source: errors.append("gallery rights placeholder missing")
     if errors:
         print("FAIL"); print("\n".join(f"- {e}" for e in errors)); return 1
     print(f"PASS: {PAGE.name}: {len(p.hrefs)} links, {len(p.ids)} ids, Pages subpath, anchors, language, noindex")

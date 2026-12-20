@@ -13,7 +13,10 @@ with sync_playwright() as p:
     assert response and response.status == 200, "prototype must return HTTP 200"
     assert page.title()
     assert page.locator("main").count() == 1
-    assert page.locator("nav a").count() >= 5
+    assert page.locator("nav a").count() >= 8
+    for anchor in ("theta", "akce", "galerie", "kontakt"):
+        assert page.locator(f'nav a[href="#{anchor}"]').count() == 1
+        assert page.locator(f"#{anchor}").count() == 1
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "desktop overflow"
     page.keyboard.press("Tab")
     assert page.locator(":focus").inner_text() == "Přeskočit na obsah"
