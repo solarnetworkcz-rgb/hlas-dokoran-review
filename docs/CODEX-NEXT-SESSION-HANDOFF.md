@@ -1,6 +1,6 @@
 # Předání pro další Codex — Mon Akirah / Hlas Dokořán
 
-Stav ověřený 20. 12. 2026, 19:37 UTC. Začni kontrolou `git status`, větve a HEAD; [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) je autoritativní pro aktuální SHA. Aplikační změny jsou v `055415cf554fa530361c4fb421d4b6a81f74f9e2`; navazující commit pouze aktualizuje předání.
+Stav ověřený 20. 12. 2026, 20:30 UTC. UI změny jsou v commitu `61d8a77c30bb0f311db54a6b19859e7362998e3b`; případný navazující commit aktualizuje jen tento handoff a stavový dokument. [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) zůstává otevřený jako draft a neproběhl merge.
 
 ## Repo a návrh
 
@@ -9,6 +9,8 @@ Stav ověřený 20. 12. 2026, 19:37 UTC. Začni kontrolou `git status`, větve a
 - PR #3 zůstává otevřený jako draft proti `main`, bez merge.
 - Figma `YPgHmFKL05GnnBsjYrYAH7`, rám `1:2`. Úvod vychází z typografie, barevnosti, nadpisu/CTA a tří skupin nabídek z návrhu; výšku textu řeší přirozeně kvůli překryvu v pevných rozměrech reference. Statické obrázky ani SVG ve Figmě nejsou.
 - Vnitřní routy O mně, Práce s hlasem, Akce, Hudba, Theta Healing, Galerie a Kontakt používají stejný vizuální systém. Odkazování na původní zdroje, obsahová opatrnost a `noindex,nofollow` jsou zachované.
+- Přibyl přepínač tří stylů: Jemný (původní Figma směr), Editorial (tmavý inkoust, měď, patkové nadpisy) a Ateliér (len, šalvěj, organické zaoblení). Výběr se ukládá mezi stránkami; `?style=editorial` a `?style=atelier` fungují i při vypnutém localStorage.
+- Návrhová rozhodnutí a zdroje NN/g, W3C WAI a web.dev jsou v `docs/DESIGN-DIRECTIONS.md`.
 
 ## Ověřený obsah
 
@@ -17,7 +19,16 @@ Stav ověřený 20. 12. 2026, 19:37 UTC. Začni kontrolou `git status`, větve a
 - Kontakt je přenesen z původního veřejného webu a musí se před produkcí znovu potvrdit. E-mailová přihláška žádá název akce, jméno a příjmení, e-mail a telefon; na zálohu se čeká do potvrzení místa.
 - Galerie čeká na skutečné fotografie se souhlasem. Hudba nemá externí nahrávky ani obal alba bez potvrzených práv. Theta Healing neobsahuje zdravotní tvrzení a není prezentován jako zdravotní péče.
 
-## Lokální ověření aplikace na `055415c`
+## Nejnovější ověření na `61d8a77`
+
+- `npm run check`: PASS, 0 diagnostik.
+- `npm run build`: PASS, 9 statických rout.
+- `git diff --check`: PASS.
+- GitHub Actions push run [50675972025](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50675972025) a PR run [50675976448](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50675976448) jsou SUCCESS na přesném SHA.
+- Chráněný Vercel preview má deployment `dpl_Ek5Wp3MYEzKbmi1DgYAiZx767yar`, stav READY, commit `61d8a77`. Všech devět rout vrátilo HTTP 200; stránky obsahují všechny tři volby stylu a kód pro přímé načtení stylu z query parametru.
+- Vizuální screenshot se nepodařilo pořídit: systémový Chromium se v tomto prostředí zasekl a desktopový ovladač nebyl dostupný. Build a HTTP kontrola proběhly, ale interaktivní vizuální kontrola zůstává neprovedená.
+
+## Historické lokální ověření aplikace na `055415c`
 
 Z kořene repozitáře:
 
@@ -38,6 +49,6 @@ V dalším terminálu z kořene repozitáře spusť `python3 scripts/check_proto
 
 ## Preview a hranice
 
-- Vercel projekt `hlas-dokoran-preview` (`prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, tým `solarnetworkcz-4760`). READY deployment aplikace: `dpl_Fv6h8MEXvenkUXQnWe7vMPgrrXgi`, [chráněná URL](https://hlas-dokoran-preview-4uxl02a1e-solarnetworkcz-4760.vercel.app/). Přesný SHA `055415c`; všech 9 cest vrátilo 200 se správnými titulky, jedním H1, meta robots a `x-robots-tag` noindex.
+- Vercel projekt `hlas-dokoran-preview` (`prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, tým `solarnetworkcz-4760`). Aktuální READY deployment `dpl_Ek5Wp3MYEzKbmi1DgYAiZx767yar`, [chráněná URL](https://hlas-dokoran-preview-lsxyipemo-solarnetworkcz-4760.vercel.app/), přesný SHA `61d8a77`. Všech 9 cest vrátilo HTTP 200; meta `noindex,nofollow` zůstává zachované.
 - Lokální `VYVOJ_POLICY.json` stále uvádí Pages jako publikační cíl a Actions jako nepotřebné, zatímco aplikace používá izolovaný Vercel preview. Nerozšiřuj to do produkce bez rozhodnutí vlastníka. Vercel preview může fungovat bez této změny.
 - Neprováděj merge, produkční deploy, změnu DNS/domény ani úpravu Bloggeru. Před ostrým spuštěním je potřeba redakční přejímka textů, kontaktu, aktuální nabídky, odkazů a médií a vypnutí `noindex` až po výslovném souhlasu.
