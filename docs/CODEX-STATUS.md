@@ -51,3 +51,12 @@ Aktualizováno: 20. 12. 2026, 17:17 UTC
 ## Přejímací stav
 
 MVP je lokálně sestavitelné a kvalifikované na uvedeném aplikačním SHA. Stav nového feature preview se ověří po automatickém post-push deploymentu. Web není obsahově převzatý ani uvolněný do produkce. PR #3 zůstává draft a SECURITY_HOLD/RELEASE_HOLD zůstávají v platnosti.
+
+## Přesný follow-up route smoke — 20. 12. 2026, 18:21 UTC
+
+- Zdrojový testovací commit: `aaa75511c57d54faf9dfd28e6c048705f9940bce`; tree `21f10c68cb295ed1009f8e31102ececc46b3892c`.
+- Zjištěná mezera: předchozí browser smoke testoval HTTP cíle interních odkazů pouze z úvodní stránky. Odkazy a lokální assety z podstránek se tak mohly vyhnout kontrole.
+- Oprava: `scripts/site_smoke.py` nyní sbírá lokální `href`, `src` a `poster` ze všech devíti rout, ověřuje HTTP 200 a kontroluje existenci fragmentů interních deep linků.
+- Na přesném zdrojovém tree proběhlo `npm ci`, `npm run check` (0 chyb/varování/hints), `npm test` (4/4), `npm run build` (9 rout), `npm audit --omit=optional` (0 zranitelností), `python3 scripts/check_prototype.py`, `python3 scripts/check_events.py`, `python3 scripts/site_smoke.py` a `python3 scripts/site_a11y.py`.
+- Browser smoke prošel na desktopu i mobilu: všech 9 rout, 9 různých lokálních cest/assetů, 0 deep-link fragmentů aktuálně v obsahu a žádná chyba konzole. axe-core WCAG 2.1 A/AA: 9 rout, 0 porušení.
+- Lokální katalog událostí zůstává prázdný. Tento výsledek nepřijímá texty, kontakt, média ani budoucí termíny a nepovoluje produkční publikaci.
