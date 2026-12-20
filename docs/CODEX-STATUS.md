@@ -6,7 +6,7 @@ Aktualizováno: 2026-07-14 (cloud task)
 
 - Repo: `solarnetworkcz-rgb/hlas-dokoran-review`, větev `feat/mon-akirah-public-site-prototype-20261220`, HEAD `023c8a9`.
 - GitHub API read: Issue #4 a draft PR #3 přečteny 2026-07-14. GitHub CLI je přihlášen k `solarnetworkcz-rgb`; změny úspěšně pushnuty na feature větev.
-- V tomto běhovém prostředí nejsou k dispozici specializované konektory pro Vercel, Figma, Canva, Firecrawl, OpenSEO ani Drive. Stav: `ACCESS_REQUIRED` pro případnou práci s těmito službami; žádné přihlášení či nasazení nebylo provedeno.
+- V tomto běhovém prostředí nejsou specializované konektory pro Vercel, Figma, Canva, Firecrawl, OpenSEO ani Drive. `environment_status` hlásí prázdné secret/runtime variable bindings; `vercel` CLI není nainstalováno. Read-only HTTP požadavek na zadaný Figma soubor skončil `Tunnel connection failed: 403 Forbidden`; obsah návrhu nebyl přečten. Pro práci s návrhem / preview je `ACCESS_REQUIRED`; žádné nasazení nebylo provedeno.
 - Načteno issue handoff z feature větve a inventura z `docs/mon-akirah-restart-20261220`; aplikace je zatím jen statický HTML prototyp v `prototype/`. Nenalezen jiný checkout kanonické aplikace.
 - PR #3 je otevřený draft a obsahuje prototyp; zůstává bez merge.
 
