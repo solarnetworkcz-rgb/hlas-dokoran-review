@@ -1,6 +1,6 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Aktualizováno: 20. 12. 2026, 14:53 UTC
+Aktualizováno: 20. 12. 2026, 14:58 UTC
 
 ## Stav projektu
 
@@ -31,8 +31,9 @@ Aktualizováno: 20. 12. 2026, 14:53 UTC
 - axe-core nad všemi devíti routami: PASS, nula porušení WCAG 2.1 A/AA.
 - Lighthouse pro lokální web: Performance 100, Accessibility 100, Best Practices 100, SEO 60. SEO audit indexovatelnosti záměrně neprojde kvůli `noindex,nofollow`.
 - `git diff --check`: PASS.
-- GitHub Actions `Prototype smoke checks`, run 50639789080 na branch head `dbf8a98`: PASS. Combined status dále obsahuje CircleCI check ERROR, protože repozitář nemá CircleCI konfiguraci; to neovlivnilo úspěch GitHub Actions.
+- GitHub Actions `Prototype smoke checks`, run 50640286914 na branch head `a082707`: PASS. Combined status dále obsahuje CircleCI check ERROR, protože repozitář nemá CircleCI konfiguraci; to neovlivnilo úspěch GitHub Actions.
 - Vercel deployment z feature SHA je READY; živé načtení kořene i `/akce/` vrátilo 200 a zachovalo meta noindex.
+- Vercel build při instalaci balíčků hlásil 4 středně závažné npm audit nálezy přes větev Astro → SVGO → css-select/css-what. `npm audit` navrhuje automatický fix downgradovat Astro na 5.15.9 (major downgrade z používané 7.5.2); závislosti nebyly měněny bez ověření kompatibility.
 
 ## Další kroky po předání
 

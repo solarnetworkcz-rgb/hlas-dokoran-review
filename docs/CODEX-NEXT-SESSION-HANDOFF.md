@@ -36,7 +36,8 @@ Aktuální stav: 20. 12. 2026 UTC. Nejdřív si přečti `AGENTS.md`, `DEVELOPME
 - `python3 scripts/check_events.py`: PASS (6 fixtures).
 - `python3 scripts/site_smoke.py`: PASS na devíti routách, desktopu i mobilu.
 - `python3 scripts/site_a11y.py`: PASS, axe-core bez porušení WCAG 2.1 A/AA.
-- GitHub Actions `Prototype smoke checks`, run 50639789080 na SHA `dbf8a98`: PASS. Legacy CircleCI status je ERROR, protože v repozitáři není CircleCI konfigurace.
+- GitHub Actions `Prototype smoke checks`, run 50640286914 na SHA `a082707`: PASS. Legacy CircleCI status je ERROR, protože v repozitáři není CircleCI konfigurace.
+- Vercel build hlásil 4 střední npm audit nálezy přes Astro/SVGO/css-select/css-what. Automatický audit fix navrhuje downgrade Astro na 5.15.9 z 7.5.2; nebyl proveden bez kompatibilitního ověření.
 - Lighthouse: Performance 100, Accessibility 100, Best Practices 100, SEO 60; nižší SEO je očekávaný výsledek noindex na pracovním webu.
 - Live Vercel preview: root i `/akce/` HTTP 200; stránky posílají meta `noindex,nofollow` i response header `x-robots-tag: noindex`.
 
