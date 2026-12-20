@@ -3,14 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import Notice from '../../components/Notice.astro';
 import { partitionPublishedEvents, formatEventDate } from '../../lib/events';
-import { sourceLinks } from '../../content/site';
+import { publicEmail, sourceLinks } from '../../content/site';
 import eventData from '../../../../prototype/content/events.json';
 
 const { upcoming, archive } = partitionPublishedEvents(eventData);
 ---
 
 <BaseLayout title="Akce" active="/akce/" description="Kalendář ověřených budoucích akcí Mon Akirah a archiv dřívějších termínů.">
-  <PageIntro eyebrow="KALENDÁŘ" title="Akce a setkání" lead="Budoucí termíny se zobrazí až po potvrzení pořadatelkou. Dřívější akce patří do archivu." />
+  <PageIntro eyebrow="KALENDÁŘ" title="Akce a setkání" lead="Termíny zveřejňujeme až po potvrzení pořadatelkou. Starší datum se zde neobjeví jako nadcházející akce." />
   <section class="section">
     <div class="wrap narrow-content">
       <h2>Nadcházející akce</h2>
@@ -26,8 +26,8 @@ const { upcoming, archive } = partitionPublishedEvents(eventData);
           ))}
         </ol>
       ) : (
-        <Notice title="Aktuální termíny zatím ověřujeme">
-          <p>V tomto kalendáři nejsou žádné potvrzené budoucí akce. Archivní termíny zde neuvádíme jako nadcházející.</p>
+        <Notice title="Zatím bez potvrzených termínů">
+          <p>V kalendáři teď není žádná potvrzená budoucí akce. Nový termín doplníme, jakmile bude ověřený.</p>
         </Notice>
       )}
       {archive.length > 0 && (
@@ -45,8 +45,11 @@ const { upcoming, archive } = partitionPublishedEvents(eventData);
           </ol>
         </section>
       )}
-      <p class="action-row"><a class="button button-outline" href={sourceLinks.calendar}>Původní kalendář akcí</a></p>
-      <p class="editorial-note">Kalendář upravují soubory v repozitáři. Podrobnosti postupu jsou v README této aplikace.</p>
+      <div class="action-row">
+        <a class="button" href={`mailto:${publicEmail}?subject=Dotaz%20na%20term%C3%ADny`}>Zeptat se na nové termíny</a>
+        <a class="text-link" href={sourceLinks.calendar}>Původní kalendář <span class="link-arrow" aria-hidden="true"></span></a>
+      </div>
+      <p class="editorial-note">Původní kalendář může obsahovat termíny, které už proběhly.</p>
     </div>
   </section>
 </BaseLayout>

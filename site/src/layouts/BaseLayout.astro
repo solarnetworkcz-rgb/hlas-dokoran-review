@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { navigation, sourceLinks } from '../content/site';
+import VoiceMark from '../components/VoiceMark.astro';
+import { footerNavigation, navigation, publicEmail, sourceLinks } from '../content/site';
 
 interface Props {
   title: string;
@@ -9,7 +10,7 @@ interface Props {
 }
 
 const { title, description, active = '' } = Astro.props;
-const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : title + ' | Mon Akirah – Hlas Dokořán';
+const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : `${title} | Mon Akirah – Hlas Dokořán`;
 ---
 
 <!doctype html>
@@ -21,19 +22,27 @@ const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : title + ' 
     <meta name="description" content={description} />
     <meta name="robots" content="noindex,nofollow" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content="Mon Akirah · Hlas Dokořán" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{pageTitle}</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Přeskočit na obsah</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="/">
-          <span class="brand-name">MON AKIRAH</span>
-          <span class="brand-subtitle">HLAS DOKOŘÁN</span>
-        </a>
+        <div class="header-identity">
+          <a class="brand" href="/">
+            <VoiceMark className="brand-mark" />
+            <span class="brand-copy">
+              <span class="brand-name">MON AKIRAH</span>
+              <span class="brand-subtitle">HLAS DOKOŘÁN</span>
+            </span>
+          </a>
+          <span class="preview-badge">Pracovní náhled</span>
+        </div>
         <nav class="main-nav" aria-label="Hlavní navigace">
           {navigation.map((item) => (
             <a href={item.href} aria-current={active === item.href ? 'page' : undefined}>{item.label}</a>
@@ -45,15 +54,23 @@ const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : title + ' 
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <div>
-          <a class="footer-brand" href="/">MON AKIRAH · HLAS DOKOŘÁN</a>
-          <p>Pracovní náhled webu. Texty, kontakt, termíny a média čekají na kontrolu před případnou publikací.</p>
+      <div class="wrap">
+        <div class="footer-main">
+          <div class="footer-intro">
+            <a class="footer-brand" href="/">MON AKIRAH <span>·</span> HLAS DOKOŘÁN</a>
+            <p>Hlas, hudba a společné setkávání.</p>
+            <a class="footer-email" href={`mailto:${publicEmail}`}>{publicEmail}</a>
+          </div>
+          <nav class="footer-nav" aria-label="Všechny stránky">
+            {footerNavigation.map((item) => <a href={item.href}>{item.label}</a>)}
+          </nav>
         </div>
-        <div class="footer-links">
-          <a href="/kontakt/">Kontakt</a>
-          <a href={sourceLinks.home}>Původní web</a>
-          <a href="#main">Zpět nahoru</a>
+        <div class="footer-meta">
+          <p>Pracovní náhled · Texty, kontakt, termíny a média čekají na potvrzení před případnou publikací.</p>
+          <div class="footer-meta-links">
+            <a href={sourceLinks.home}>Původní web</a>
+            <a href="#main">Zpět nahoru</a>
+          </div>
         </div>
       </div>
     </footer>

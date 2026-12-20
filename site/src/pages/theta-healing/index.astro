@@ -5,14 +5,22 @@ import Notice from '../../components/Notice.astro';
 import { sourceLinks } from '../../content/site';
 ---
 
-<BaseLayout title="Theta Healing" active="/theta-healing/" description="Informace o Theta Healing na původním webu Mon Akirah; bez zdravotních tvrzení.">
-  <PageIntro eyebrow="DALŠÍ OBLASTI" title="Theta Healing" lead="Informace o konzultacích a kurzech jsou dostupné na původním webu. Aktuální nabídku a termíny ověřte před přihlášením." />
+<BaseLayout title="Theta Healing" active="/theta-healing/" description="Informace o setkáních a kurzech Theta Healing uvedených na původním webu Mon Akirah.">
+  <PageIntro
+    eyebrow="DALŠÍ OBLAST"
+    title="Theta Healing"
+    lead="Na původním webu Mon Akirah jsou informace o individuálních setkáních a kurzech této metody. Aktuální nabídku a podmínky si předem ověřte."
+  />
   <section class="section">
     <div class="wrap narrow-content">
-      <Notice title="Důležité vymezení">
-        <p>Tato metoda není zdravotní péčí ani náhradou lékařské diagnostiky či léčby. Na tomto webu neuvádíme zdravotní účinky a nenabízíme zdravotní radu.</p>
+      <h2>Aktuální informace</h2>
+      <p class="lead">Tato stránka nepřebírá starší termíny, ceny ani podrobná tvrzení o účincích. Pro informace o současné nabídce přejděte na původní zdroj nebo napište Mon Akirah.</p>
+      <Notice title="Vymezení služby">
+        <p>Theta Healing zde není prezentován jako zdravotní péče a nenahrazuje lékařskou diagnostiku ani léčbu.</p>
       </Notice>
-      <p class="action-row"><a class="button button-outline" href={sourceLinks.theta}>Informace na původním webu</a></p>
+      <div class="action-row">
+        <a class="button" href={sourceLinks.theta}>Informace na původním webu</a>
+      </div>
     </div>
   </section>
 </BaseLayout>

@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
 ---
 
 <BaseLayout title="Stránka nenalezena" description="Požadovaná stránka není k dispozici.">
-  <section class="page-intro">
-    <div class="wrap">
-      <p class="eyebrow">404</p>
-      <h1>Stránku se nepodařilo najít.</h1>
-      <p class="lead">Zkontrolujte adresu nebo se vraťte na úvodní stránku.</p>
+  <PageIntro eyebrow="404 · STRÁNKA NENALEZENA" title="Tady hlas utichl." lead="Tuhle adresu se nepodařilo najít. Vraťte se na úvod nebo nám napište, pokud jste čekali konkrétní stránku." />
+  <section class="section">
+    <div class="wrap narrow-content action-row">
       <a class="button" href="/">Přejít na úvod</a>
+      <a class="text-link" href="/kontakt/">Napsat nám</a>
     </div>
   </section>
 </BaseLayout>

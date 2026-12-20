@@ -58,9 +58,12 @@ with sync_playwright() as p:
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     nav = page.get_by_role("navigation", name="Hlavní navigace")
-    assert nav.get_by_role("link").count() == 8
+    assert nav.get_by_role("link").count() == 5
     nav_targets = nav.locator("a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
-    assert set(nav_targets) == set(ROUTES[:8]), f"navigation route mismatch: {nav_targets}"
+    assert nav_targets == ["/o-mne/", "/prace-s-hlasem/", "/akce/", "/hudba/", "/kontakt/"], f"navigation route mismatch: {nav_targets}"
+    footer_nav = page.get_by_role("navigation", name="Všechny stránky")
+    footer_targets = footer_nav.locator("a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
+    assert set(footer_targets) == set(ROUTES[:8]), f"footer route mismatch: {footer_targets}"
     offer_headings = page.locator(".offer-card h3").all_text_contents()
     assert offer_headings == [
         "Individuální práce s hlasem",
@@ -85,7 +88,7 @@ with sync_playwright() as p:
     page.keyboard.press("Tab")
     assert page.locator(":focus").inner_text() == "Přeskočit na obsah"
     assert page.get_by_role("heading", name="Objevte svůj hlas. Otevřete svůj svět.").count() == 1
-    assert page.get_by_text("Aktuální termíny zatím ověřujeme.").count() == 1
+    assert page.get_by_text("žádná potvrzená budoucí akce").count() == 1
 
     page.set_viewport_size({"width": 390, "height": 844})
     for route in ROUTES:

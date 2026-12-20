@@ -1,25 +1,32 @@
 # Mon Akirah / Hlas Dokořán
 
-Astro + TypeScript webová aplikace v této podsložce. Je připravena pouze jako pracovní náhled: stránky mají noindex,nofollow, neobsahují měření návštěvnosti ani formulář a nepřepisují původní web v kořenovém adresáři.
+Astro + TypeScript webová aplikace v této podsložce. Jde o chráněný pracovní náhled s `noindex,nofollow`; původní web v kořenovém adresáři, Blogger ani DNS se nemění.
 
-## Spuštění a kontrola
+## Spuštění a kontroly
 
 Požadavky: Node.js 22.23.4 nebo novější.
 
-Spusťte npm ci, npm run check, npm run build a npm run dev.
+```sh
+npm ci
+npm run check
+npm test
+npm run build
+npm run dev
+```
 
-Build vytvoří statický web v dist/. Vercel projekt má používat tuto složku jako root projektu. Vercel konfigurace blokuje automatické deploye z main; preview se vytváří z feature větve.
+Build vytvoří statické stránky v `dist/`. Repo-level prohlížečové kontroly jsou v `../scripts/site_smoke.py` a `../scripts/site_a11y.py`; používají systémové Chromium a testovací server na portu 8766. Vercel projekt `hlas-dokoran-preview` má root `site/`; automatické deploymenty z `main` jsou vypnuté a feature větev vytváří chráněný preview.
 
-## Úprava obsahu
+## Obsah
 
-- Texty, navigace, odkazy ke zdrojům a karty hlasových služeb jsou v src/content/site.ts.
-- Akce jsou v ../prototype/content/events.json. Toto je jediný zdroj kalendáře pro zachovaný HTML prototyp i tuto aplikaci.
-- Veřejně se zobrazí jen validní záznamy se stavem published. Budoucí akce jsou oddělené od archivu. Termíny, cenu, místo ani kapacitu nedoplňujte bez potvrzení pořadatelkou.
-- Fotografie, zvuk a video zůstávají mimo web, dokud nejsou ověřena práva a souhlasy.
-- Kontaktní e-mail je převzat z veřejného původního webu. Před případnou produkční publikací ověřte jeho aktuálnost.
+- Texty, navigace, zdroje, nabídky hlasových služeb, hudební programy a tracklist alba jsou v `src/content/site.ts`.
+- Akce jsou v `../prototype/content/events.json`, jediném zdroji kalendáře pro zachovaný HTML prototyp i tuto aplikaci. Budoucí veřejné termíny musí mít potvrzený stav `published`; starší termíny se zobrazují jen v archivu.
+- Ceny, místa, rozvrhy a kapacity nepřebírejte ze starších stránek bez potvrzení pořadatelkou. Případnou zálohu lze platit až po potvrzení volného místa.
+- Fotografie, nahrávky a video nepřidávejte, dokud nejsou ověřena práva a souhlasy. Tracklist je textový; skutečný přehrávač či obal alba čeká na podklady.
+- Kontaktní e-mail je převzat z veřejného původního webu a musí se před produkční publikací znovu potvrdit. Přihláška na akci e-mailem uvádí název akce, jméno, e-mail a telefon.
+- Theta Healing je popisován bez zdravotních tvrzení a jako služba mimo zdravotní péči.
 
-## Obsah a návrat
+## Vizuál a předání
 
-Vizuální směr vychází z Figma souboru Mon Akirah: krémové pozadí, růžově šedý hero panel, tmavě švestkový text, Inter/system sans serif, výrazné CTA a vzdušné rozložení. Figma zatím obsahuje jen desktop landing page; vnitřní stránky používají stejný vizuální systém.
+Úvod navazuje na Figma koncept: krémový základ, tlumený růžový panel, švestkový text, jednoduchá zvuková značka a dvě úrovně tlačítek. Vnitřní stránky používají stejný rytmus, navigaci a přirozené výšky textu. Hlavní navigace má pět prioritních cest; patička odkazuje na všech osm obsahových stránek.
 
-Zdrojem je větev feat/mon-akirah-public-site-prototype-20261220 a draft PR #3. Návrat změn se provádí přes větev a PR; neměňte main, původní root index.html, Blogger ani DNS. Před produkčním zveřejněním je nutné převzít texty, kontakt a média s provozovatelkou a odstranit noindex až po výslovné přejímce.
+Aktivní větev je `feat/mon-akirah-public-site-prototype-20261220`, změny se předkládají přes draft PR #3. `noindex,nofollow` odstraňte až po redakční přejímce; do té doby potvrďte texty, kontakt, aktuální nabídku a případná média. Produkční nasazení ani merge nejsou součástí tohoto workflow.

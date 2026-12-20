@@ -1,16 +1,21 @@
 ---
 interface Props {
+  number: string;
   title: string;
   text: string;
   href: string;
   label: string;
 }
 
-const { title, text, href, label } = Astro.props;
+const { number, title, text, href, label } = Astro.props;
 ---
 
 <article class="offer-card">
+  <div class="offer-card__top" aria-hidden="true">
+    <span>{number}</span>
+    <span class="offer-card__rule"></span>
+  </div>
   <h3>{title}</h3>
   <p>{text}</p>
-  <a href={href}>{label}</a>
+  <a class="text-link" href={href}>{label}<span class="link-arrow" aria-hidden="true"></span></a>
 </article>
