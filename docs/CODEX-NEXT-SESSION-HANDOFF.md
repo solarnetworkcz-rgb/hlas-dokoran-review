@@ -1,6 +1,6 @@
 # Předání pro další Codex — Mon Akirah / Hlas Dokořán
 
-Stav ověřený 20. 12. 2026, 21:39 UTC. Nejnovější kódová změna rozšiřuje kontroly tří stylů; commit `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) zůstává otevřený jako draft a neproběhl merge.
+Stav ověřený 20. 12. 2026, 21:57 UTC. Nejnovější aplikační změna rozšiřuje kontroly tří stylů; commit `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. Všech 63 Blogger URL je živě načteno a zdokumentováno v obsahovém auditu. [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) zůstává otevřený jako draft a neproběhl merge.
 
 ## Repo a návrh
 
@@ -60,7 +60,7 @@ V dalším terminálu z kořene repozitáře spusť `python3 scripts/check_proto
 ## Zbývající práce
 
 - **Bez zásahu provozovatelky:** potvrdit texty, současný kontakt, nabídku, externí odkazy a případné ceny; dodat reálné fotografie/nahrávky s potvrzenými právy; doplnit potvrzené budoucí termíny.
-- **Migrace:** inventář obsahuje 63 starých Blogger URL, ale ověření obsahu a finální cíle přesměrování jsou otevřené. Projdi zdrojové stránky a média, připrav návrh URL → nová stránka a označ si nejasné nebo zastaralé stránky; nepřidávej živé redirecty před schválením mapy.
+- **Migrace:** všech 63 inventarizovaných Blogger URL bylo živě načteno, HTTP 200; záznamy jsou v [MIGRATION-CONTENT-AUDIT.md](MIGRATION-CONTENT-AUDIT.md) a CSV. U 32 URL stále chybí pracovní cílová stránka; všech 63 řádků čeká na redakční rozhodnutí a schválení mapy. Při kontrole se objevilo 420 obrazových referencí (včetně opakování a ikon) a 77 YouTube linků; licence ani souhlasy ověřené nejsou. Nepřidávej živé redirecty před schválením mapy.
 - **Platforma:** lokální `VYVOJ_POLICY.json` uvádí Pages a vypnuté Actions, zatímco izolovaný náhled je na Vercelu. Vlastník musí určit produkční cíl před jakoukoli změnou publikační cesty.
 - **Přejímka:** po dokončení owner blokátorů aktualizovat Issue #4 a PR #3. Draft nechat otevřený; neprovádět merge, produkční deploy, DNS ani Blogger změnu.
 - **CircleCI:** vyhodnotit externí chybný status; nepřidávat bez důvodu další CI runner, když existující GitHub Actions už spouští všechny kontroly.

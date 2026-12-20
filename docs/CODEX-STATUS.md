@@ -1,6 +1,6 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Stav ověřený 20. 12. 2026, 21:39 UTC. Nejnovější kódová změna rozšiřuje browser a přístupnostní kontroly pro tři vizuální styly; je v commitu `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
+Stav ověřený 20. 12. 2026, 21:57 UTC. Nejnovější aplikační změna rozšiřuje browser a přístupnostní kontroly pro tři vizuální styly; je v commitu `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. Audit všech 63 Blogger URL je doložen v `MIGRATION-CONTENT-AUDIT.md` a CSV. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
 
 ## Repo, větev a přejímací hranice
 
@@ -64,7 +64,7 @@ Stav ověřený 20. 12. 2026, 21:39 UTC. Nejnovější kódová změna rozšiřu
 | Texty, e-mail, nabídka a externí odkazy | Čeká na provozovatelku | Potvrdit aktuálnost a přesné znění. |
 | Kalendář | Bez potvrzených budoucích akcí | Doplnit pouze ověřené termíny, cenu, místo a registrační pokyny. |
 | Fotografie, obal alba a audio/video | Chybí ověřený souhlas/licence | Dodat vybrané originály a potvrdit oprávnění k jejich zveřejnění. |
-| Migrace 63 Blogger URL | URL inventář existuje, obsahová kontrola a přesměrování čekají | Projít zdrojové stránky a média, potvrdit cíle pro každou URL a až potom navrhnout 301 mapu. |
+| Migrace 63 Blogger URL | Všech 63 zdrojů živě načteno, ale 32 nemá ani pracovní cíl; práva a přesměrování nejsou schválené | Majitelka rozhodne zachovat/aktualizovat/archivovat; poté potvrdit 63→cílovou mapu a média. Důkazy jsou v [MIGRATION-CONTENT-AUDIT.md](MIGRATION-CONTENT-AUDIT.md). |
 | Produkční cíl | Konflikt lokální policy (Pages/Actions) a preview (Vercel) | Vlastník určí platformu a schválí publikaci; do té doby zůstává pouze chráněný preview a `noindex,nofollow`. |
 | Přejímka a release | Záměrně neuzavřeno | Draft PR #3 ponechat otevřený; merge, produkce, DNS a Blogger vyžadují samostatnou výslovnou přejímku. |
 
