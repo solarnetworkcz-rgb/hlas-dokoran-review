@@ -28,6 +28,19 @@ const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : `${title} 
     <meta property="og:description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{pageTitle}</title>
+    <script is:inline>
+      const themes = ['original', 'editorial', 'atelier'];
+      const requested = new URLSearchParams(location.search).get('style');
+      let saved = null;
+      try {
+        saved = localStorage.getItem('mon-akirah-style');
+      } catch {
+        // A direct style link still works when browser storage is unavailable.
+      }
+      document.documentElement.dataset.theme = themes.includes(requested ?? '')
+        ? requested
+        : themes.includes(saved ?? '') ? saved : 'original';
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Přeskočit na obsah</a>
@@ -42,6 +55,27 @@ const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : `${title} 
             </span>
           </a>
           <span class="preview-badge">Pracovní náhled</span>
+          <details class="theme-switcher">
+            <summary>Vzhled <span class="theme-switcher__current" id="theme-switcher-current">Jemný</span></summary>
+            <div class="theme-switcher__panel">
+              <p class="theme-switcher__title">Vyberte styl webu</p>
+              <div class="theme-switcher__choices" role="group" aria-label="Varianty vzhledu">
+                <button class="theme-choice theme-choice--original" type="button" data-theme-choice="original" aria-pressed="true">
+                  <span class="theme-choice__swatch" aria-hidden="true"></span>
+                  <span class="theme-choice__copy"><span>Jemný</span><small>Původní Figma směr</small></span>
+                </button>
+                <button class="theme-choice theme-choice--editorial" type="button" data-theme-choice="editorial" aria-pressed="false">
+                  <span class="theme-choice__swatch" aria-hidden="true"></span>
+                  <span class="theme-choice__copy"><span>Editorial</span><small>Koncertní, výrazný</small></span>
+                </button>
+                <button class="theme-choice theme-choice--atelier" type="button" data-theme-choice="atelier" aria-pressed="false">
+                  <span class="theme-choice__swatch" aria-hidden="true"></span>
+                  <span class="theme-choice__copy"><span>Ateliér</span><small>Šalvěj, len a měkké tvary</small></span>
+                </button>
+              </div>
+              <p class="theme-switcher__status" id="theme-switcher-status" aria-live="polite">Zvolený styl: Jemný</p>
+            </div>
+          </details>
         </div>
         <nav class="main-nav" aria-label="Hlavní navigace">
           {navigation.map((item) => (
@@ -74,5 +108,44 @@ const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : `${title} 
         </div>
       </div>
     </footer>
+    <script is:inline>
+      (() => {
+        const labels = { original: 'Jemný', editorial: 'Editorial', atelier: 'Ateliér' };
+        const themeColors = { original: '#f5f0e7', editorial: '#f6f1ec', atelier: '#f5f5ef' };
+        const root = document.documentElement;
+        const status = document.getElementById('theme-switcher-status');
+        const current = document.getElementById('theme-switcher-current');
+        const buttons = [...document.querySelectorAll('[data-theme-choice]')];
+
+        function chooseTheme(theme) {
+          if (!Object.hasOwn(labels, theme)) return;
+          root.dataset.theme = theme;
+          buttons.forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+          });
+          if (status) status.textContent = `Zvolený styl: ${labels[theme]}`;
+          if (current) current.textContent = labels[theme];
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
+          try {
+            localStorage.setItem('mon-akirah-style', theme);
+            const url = new URL(location.href);
+            if (theme === 'original') url.searchParams.delete('style');
+            else url.searchParams.set('style', theme);
+            history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+          } catch {
+            // The chosen style still works for this page when storage is unavailable.
+          }
+        }
+
+        const initialTheme = labels[root.dataset.theme] ? root.dataset.theme : 'original';
+        chooseTheme(initialTheme);
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => {
+            chooseTheme(button.dataset.themeChoice);
+            button.closest('details')?.removeAttribute('open');
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

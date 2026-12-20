@@ -29,4 +29,6 @@ Build vytvoří statické stránky v `dist/`. Repo-level prohlížečové kontro
 
 Úvod navazuje na Figma koncept: krémový základ, tlumený růžový panel, švestkový text, jednoduchá zvuková značka a dvě úrovně tlačítek. Vnitřní stránky používají stejný rytmus, navigaci a přirozené výšky textu. Hlavní navigace má pět prioritních cest; patička odkazuje na všech osm obsahových stránek.
 
+V hlavičce lze přepnout mezi styly **Jemný**, **Editorial** a **Ateliér**. Výchozí zůstává původní Figma směr; volba druhého nebo třetího stylu se uloží v prohlížeči a platí i na dalších stránkách. Barvy a typografie jsou definované přes sdílené CSS proměnné, takže všechny varianty zachovávají stejné rozvržení a kontrastní chování. Vysvětlení směrů a použité veřejné zdroje jsou v `../docs/DESIGN-DIRECTIONS.md`.
+
 Aktivní větev je `feat/mon-akirah-public-site-prototype-20261220`, změny se předkládají přes draft PR #3. `noindex,nofollow` odstraňte až po redakční přejímce; do té doby potvrďte texty, kontakt, aktuální nabídku a případná média. Produkční nasazení ani merge nejsou součástí tohoto workflow.
