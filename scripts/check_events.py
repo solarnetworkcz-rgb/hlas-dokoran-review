@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 DATA = Path(__file__).resolve().parents[1] / "prototype" / "content" / "events.json"
+SCHEMA = DATA.with_name("events.schema.json")
 ALLOWED = {"id", "title", "startAt", "timezone", "status", "place", "detailsUrl"}
 
 
@@ -40,6 +41,27 @@ def validate_event(event):
 
 def main():
     events = json.loads(DATA.read_text(encoding="utf-8"))
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    schema_fields = set(schema["items"]["properties"])
+    if schema_fields != ALLOWED or set(schema["items"]["required"]) != {"id", "title", "startAt", "timezone", "status"}:
+        raise SystemExit("FAIL: JSON schema and validator fields differ")
+
+    valid = {
+        "id": "test-event", "title": "Test event", "startAt": "2099-06-01T18:00:00+02:00",
+        "timezone": "Europe/Prague", "status": "published", "detailsUrl": "https://example.com/event",
+    }
+    if not validate_event(valid):
+        raise SystemExit("FAIL: valid event fixture rejected")
+    invalid = [
+        {**valid, "startAt": "2099-06-01T18:00:00"},
+        {**valid, "timezone": "UTC"},
+        {**valid, "detailsUrl": "http://example.com/event"},
+        {**valid, "status": "private"},
+        {**valid, "unreviewed": True},
+    ]
+    if any(validate_event(event) for event in invalid):
+        raise SystemExit("FAIL: invalid event fixture accepted")
+
     if not isinstance(events, list):
         raise SystemExit("FAIL: events.json must be an array")
     ids = set()
@@ -49,7 +71,7 @@ def main():
         if event["id"] in ids:
             raise SystemExit(f"FAIL: duplicate event id {event['id']}")
         ids.add(event["id"])
-    print(f"PASS: {len(events)} event records; schema, ISO timezone, state, IDs and safe HTTPS details links")
+    print(f"PASS: {len(events)} event records; schema parity and 6 valid/invalid fixtures incl. ISO timezone, state, IDs and HTTPS links")
 
 
 if __name__ == "__main__":
