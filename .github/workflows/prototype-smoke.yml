@@ -1,0 +1,35 @@
+name: Prototype smoke checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - feat/mon-akirah-public-site-prototype-20261220
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+      - name: Check static HTML contract
+        run: python scripts/check_prototype.py
+      - name: Check page in desktop and mobile Chromium
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/prototype-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            curl --fail --silent http://127.0.0.1:8765/prototype/ >/dev/null && break
+            sleep 1
+          done
+          python scripts/playwright_smoke.py
