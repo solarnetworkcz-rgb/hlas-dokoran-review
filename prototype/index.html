@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#382d36">
+  <meta name="description" content="Mon Akirah – Hlas Dokořán. Vědomá práce s hlasem, hlasové dílny, zpěv, hudba a koncerty.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Mon Akirah | Hlas Dokořán – pracovní návrh</title>
+  <style>
+    :root{color-scheme:light;--paper:#f8f5ee;--ink:#342b34;--muted:#65575f;--pink:#eadbda;--violet:#604052;--violet-dark:#473143;--gold:#ab875d;--line:#dbd1ce;--light:#fffdf9}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:6rem}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.04rem;line-height:1.65}
+    a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid #9c5438;outline-offset:4px}
+    .skip{position:absolute;left:1rem;top:-8rem;background:white;padding:.7rem;z-index:20}.skip:focus{top:1rem}
+    .wrap{width:min(1160px,calc(100% - 3rem));margin-inline:auto}
+    .header{position:sticky;top:0;z-index:10;background:#f8f5eef5;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:1.3rem;min-height:84px;flex-wrap:wrap}
+    .logo{text-decoration:none;letter-spacing:.13em;font-weight:700;font-size:1.02rem;line-height:1.2}.logo small{display:block;color:var(--muted);font-size:.67rem;font-weight:500;letter-spacing:.19em;padding-top:.45rem}
+    .nav-links{display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;align-items:center;font-size:.88rem;font-weight:600}.nav-links a{text-decoration:none;text-underline-offset:.35em}.nav-links a:hover{text-decoration:underline}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;max-width:100%;padding:.68rem 1.4rem;background:var(--violet);color:white;border:2px solid var(--violet);border-radius:100px;font-weight:650;text-align:center;text-decoration:none;transition:background .15s,transform .15s}
+    .button:hover{background:var(--violet-dark);transform:translateY(-1px)}.button.secondary{color:var(--violet);background:transparent}.button.secondary:hover{background:#eee3e6}
+    .eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:.74rem;font-weight:750;color:#734d62}
+    h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.12;font-weight:500}
+    h1{font-size:clamp(3.2rem,7.3vw,6.6rem);letter-spacing:-.045em;margin:.5rem 0 1.6rem}h2{font-size:clamp(2.4rem,4.6vw,4rem);letter-spacing:-.025em;margin:.3rem 0 1.25rem}h3{font-size:1.65rem;margin:.5rem 0}
+    p{margin:0 0 1.2rem}.lead{font-size:clamp(1.05rem,2vw,1.27rem);color:var(--muted);max-width:58ch}
+    .hero{position:relative;overflow:hidden;padding:7rem 0 6rem;background:radial-gradient(circle at 82% 30%,#e0c3c6 0 6%,transparent 29%),radial-gradient(circle at 77% 75%,#c9b5b7 0 7%,transparent 28%),linear-gradient(120deg,#f8f5ee 17%,#f0e2e0 100%)}
+    .hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:4rem;align-items:center}
+    .hero .copy{position:relative;z-index:1}.hero .buttons{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2rem}
+    .symbol{display:grid;place-items:center;aspect-ratio:1;border:1px solid #c5a5ac;border-radius:50%;position:relative;background:radial-gradient(circle at center,transparent 0 18%,#dec4ca6b 19% 23%,transparent 24% 31%,#d1aab16b 32% 33%,transparent 34%);box-shadow:0 0 0 24px #ede0df66,0 0 0 65px #e8d6d666}
+    .symbol::before{content:"";width:48%;aspect-ratio:1;border:1px solid #a87b86;border-radius:50%;transform:rotate(22deg) scaleX(.67)}.symbol::after{content:"✧";font:6rem Georgia,serif;color:#9c697c;position:absolute}
+    section.block{padding:6rem 0}.intro{background:var(--light)}.center{text-align:center}.center .lead{margin-inline:auto}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;margin-top:2.5rem}
+    .card{padding:2.1rem;background:var(--paper);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;min-height:315px}
+    .card .number{font:2rem Georgia,serif;color:var(--gold)}.card p{color:var(--muted)}.card a{font-weight:650;text-underline-offset:.25em;margin-top:auto}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}.quote-panel{padding:3rem;background:var(--pink);border-radius:30px}
+    .quote-panel blockquote{margin:0;font:clamp(1.55rem,3vw,2.4rem)/1.4 Georgia,serif}
+    .music{background:#382d36;color:#fff9f5}.music .lead,.music .eyebrow{color:#e1cdd6}.music .button{background:#fffaf6;border-color:#fffaf6;color:#493442}.music .button:hover{background:#e8d9d9}
+    .events{background:#efe8e0}.event-note{background:#fffaf6;border-left:4px solid var(--gold);padding:1.5rem 2rem;border-radius:0 16px 16px 0;max-width:800px}
+    .contact{background:#eadcdb}.contact-card{background:var(--light);border-radius:28px;padding:3rem;max-width:900px;margin-inline:auto}
+    .contact-card a.email{font-size:clamp(1.1rem,3vw,1.5rem);font-weight:750;overflow-wrap:anywhere}
+    .footer{background:#302832;color:#f5eae9;padding:2.5rem 0}.footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.footer a{color:#f5eae9}
+    .footnote{font-size:.86rem;color:var(--muted)}.footer .footnote{color:#d5c9d0}
+    @media(max-width:850px){.hero-grid,.split{grid-template-columns:1fr}.symbol{max-width:300px;margin:1.5rem auto}.hero{padding:4rem 0}.cards{grid-template-columns:1fr}.card{min-height:unset}.split{gap:2rem}section.block{padding:4rem 0}}
+    @media(max-width:530px){.wrap{width:min(100% - 2rem,1160px)}.header{position:relative}.nav{padding:1rem 0}.nav-links{gap:.65rem 1rem}.nav-links .button{padding:.35rem .8rem}.hero{padding:3.8rem 0}.symbol{max-width:220px}.quote-panel,.contact-card{padding:1.8rem}.hero .buttons{flex-direction:column;align-items:stretch}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}.button:hover{transform:none}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#obsah">Přeskočit na obsah</a>
+  <header class="header">
+    <nav class="wrap nav" aria-label="Hlavní navigace">
+      <a class="logo" href="#uvod">MON AKIRAH<small>HLAS DOKOŘÁN</small></a>
+      <div class="nav-links">
+        <a href="#o-mne">O mně</a><a href="#nabidka">Práce s hlasem</a><a href="#hudba">Hudba</a><a href="#akce">Akce</a><a class="button" href="#kontakt">Kontakt</a>
+      </div>
+    </nav>
+  </header>
+  <main id="obsah">
+    <section class="hero" id="uvod" aria-labelledby="nadpis">
+      <div class="wrap hero-grid">
+        <div class="copy">
+          <div class="eyebrow">Mon Akirah · vědomá práce hlasem</div>
+          <h1 id="nadpis">Hlasem<br>do kořenů.</h1>
+          <p class="lead">Objevování vlastního hlasu, společné znění a hudba jako prostor pro setkání se sebou. Hlasové dílny, individuální práce a autorské koncerty Mon Akirah.</p>
+          <div class="buttons"><a class="button" href="#nabidka">Objevte nabídku</a><a class="button secondary" href="#o-mne">Poznejte Mon Akirah</a></div>
+        </div>
+        <div class="symbol" role="img" aria-label="Abstraktní dekorativní motiv zvukových kruhů"></div>
+      </div>
+    </section>
+    <section class="block intro" id="o-mne" aria-labelledby="omne">
+      <div class="wrap split">
+        <div><p class="eyebrow">O mně</p><h2 id="omne">Cesta hlasem a srdcem.</h2><p class="lead">Mon Akirah se věnuje individuální i skupinové vědomé práci s hlasem, zpěvu a vlastní hudební tvorbě. Propojuje práci s hlasem s osobním prožitkem.</p><a class="button secondary" href="https://hlasdokoran.blogspot.com/p/monika-obermajerova-sramlova-nar.html">Přečíst dosavadní životopis</a></div>
+        <div class="quote-panel"><blockquote>„Vítejte v mém světě.“</blockquote><p class="footnote" style="margin-top:1.5rem">Pozdrav z původního webu Mon Akirah.</p></div>
+      </div>
+    </section>
+    <section class="block" id="nabidka" aria-labelledby="co">
+      <div class="wrap"><div class="center"><p class="eyebrow">Společné setkání</p><h2 id="co">Najděte svou cestu k hlasu</h2><p class="lead">Různé podoby práce s hlasem — od individuálních setkání až po společné znění.</p></div>
+      <div class="cards">
+        <article class="card"><span class="number" aria-hidden="true">01</span><h3>Individuální práce s hlasem</h3><p>Osobní prostor pro objevování hlasu, zpěvu a vlastního projevu.</p><a href="https://hlasdokoran.blogspot.com/p/blog-page_65.html">Podrobnosti na původním webu</a></article>
+        <article class="card"><span class="number" aria-hidden="true">02</span><h3>Hlas Dokořán</h3><p>Transformační hlasové dílny pro společnou práci s hlasem.</p><a href="https://hlasdokoran.blogspot.com/p/blog-page_84.html">Více o hlasové dílně</a></article>
+        <article class="card"><span class="number" aria-hidden="true">03</span><h3>Kruh Znění</h3><p>Společné večerní setkání s mantrami a dalšími písněmi.</p><a href="https://hlasdokoran.blogspot.com/p/blog-page_41.html">Více o Kruhu Znění</a></article>
+      </div></div>
+    </section>
+    <section class="block music" id="hudba" aria-labelledby="hudba-nadpis">
+      <div class="wrap split">
+        <div><p class="eyebrow">Hudba a koncerty</p><h2 id="hudba-nadpis">Volám Světlem</h2><p class="lead">Autorské album Mon Akirah a její hudební svět. Také koncertní programy Hlasem Do Kořenů a Le´HarMonja.</p><a class="button" href="https://hlasdokoran.blogspot.com/p/blog-page_12.html">Poznat album</a></div>
+        <div class="quote-panel" style="background:#5b4657"><blockquote>Hudba, která dává hlasu prostor zaznít.</blockquote><p style="color:#e1cdd6;margin-top:1.4rem">Informace o albu a možnostech jeho získání zatím vede původní web.</p></div>
+      </div>
+    </section>
+    <section class="block" id="theta" aria-labelledby="theta-nadpis"><div class="wrap split"><div><p class="eyebrow">Další oblasti</p><h2 id="theta-nadpis">Theta Healing</h2><p class="lead">Na původním webu Mon Akirah najdete také informace o konzultacích a kurzech Theta Healing. Aktuální nabídku a termíny bude nutné před publikací ověřit.</p><a class="button secondary" href="https://hlasdokoran.blogspot.com/p/blog-page_9.html">Zobrazit informace</a></div><div class="quote-panel"><blockquote>Každé setkání začíná nasloucháním.</blockquote></div></div></section>
+    <section class="block events" id="akce" aria-labelledby="akce-nadpis">
+      <div class="wrap"><p class="eyebrow">Kalendář</p><h2 id="akce-nadpis">Akce a setkání</h2><div class="event-note"><p><strong>Aktuální termíny zatím ověřujeme.</strong> Nezobrazujeme starší akce jako budoucí. Než bude nový kalendář připraven, podívejte se na dosavadní přehled pořadatelky.</p><a class="button secondary" href="https://hlasdokoran.blogspot.com/p/blog-page_0.html">Původní kalendář akcí</a></div></div>
+    </section>
+    <section class="block contact" id="kontakt" aria-labelledby="kontakt-nadpis"><div class="wrap"><div class="contact-card"><p class="eyebrow">Napište mi</p><h2 id="kontakt-nadpis">Těším se na setkání.</h2><p class="lead">Pro přihlášení na akci napište e-mail se jménem, názvem akce a kontaktem. Počkejte na potvrzení volného místa před případnou úhradou zálohy.</p><p><a class="email" href="mailto:hlasdokoran@seznam.cz?subject=Dotaz%20-%20Hlas%20Dokoran">hlasdokoran@seznam.cz</a></p><p><a class="button" href="mailto:hlasdokoran@seznam.cz?subject=Prihlaska%20-%20Hlas%20Dokoran">Napsat e-mail</a></p><p class="footnote">Přihlášky se zatím neposílají přes formulář a nejsou automaticky potvrzené. Aktuální kontaktní údaje je nutné před spuštěním ověřit.</p><p><a href="https://hlasdokoran.blogspot.com/p/blog-page_97.html">Úplné kontaktní informace na původním webu</a></p></div></div></section>
+  </main>
+  <footer class="footer"><div class="wrap"><div><strong>MON AKIRAH · HLAS DOKOŘÁN</strong><p class="footnote">Pracovní prototyp webu · není produkční vydání</p></div><div><a href="#uvod">Zpět nahoru</a> · <a href="https://hlasdokoran.blogspot.com/">Původní web</a></div></div></footer>
+</body></html>
