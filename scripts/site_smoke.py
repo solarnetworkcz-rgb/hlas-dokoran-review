@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Browser smoke test for the built Astro site."""
 from os import environ
-from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 BASE_URL = environ.get("SITE_SMOKE_URL", "http://127.0.0.1:8766")
@@ -34,24 +33,28 @@ with sync_playwright() as p:
         assert page.locator("h1").count() == 1, f"{route} must have one page heading"
         assert page.locator('meta[name="robots"]').get_attribute("content") == "noindex,nofollow"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"desktop overflow on {route}"
-        local_refs = page.locator("[href^='/'], [src^='/'], [poster^='/']").evaluate_all(
+        local_refs = page.locator("[href], [src], [poster]").evaluate_all(
             "elements => elements.flatMap(element => ['href', 'src', 'poster'] "
-            ".map(attribute => element.getAttribute(attribute)) "
-            ".filter(value => value && value.startsWith('/')))",
+            ".map(attribute => element.getAttribute(attribute)).filter(Boolean) "
+            ".map(value => new URL(value, location.href)) "
+            ".filter(url => url.origin === location.origin) "
+            ".map(url => url.pathname + url.search))",
         )
-        internal_links = page.locator("a[href^='/']").evaluate_all(
-            "links => links.map(link => link.getAttribute('href'))"
+        internal_links = page.locator("a[href]").evaluate_all(
+            "links => links.map(link => new URL(link.href)) "
+            ".filter(url => url.origin === location.origin) "
+            ".map(url => ({ path: url.pathname, query: url.search.slice(1), "
+            "fragment: decodeURIComponent(url.hash.slice(1)) }))"
         )
         for reference in local_refs:
-            parsed = urlsplit(reference)
-            target = parsed.path or "/"
-            if parsed.query:
-                target += f"?{parsed.query}"
+            local_targets.add(reference or "/")
+        for link in internal_links:
+            target = link["path"] or "/"
+            if link["query"]:
+                target += f"?{link['query']}"
             local_targets.add(target)
-        for reference in internal_links:
-            parsed = urlsplit(reference)
-            if parsed.fragment:
-                fragment_targets.add((parsed.path or "/", parsed.query, parsed.fragment))
+            if link["fragment"]:
+                fragment_targets.add((link["path"] or "/", link["query"], link["fragment"]))
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     nav = page.get_by_role("navigation", name="Hlavní navigace")
@@ -69,6 +72,8 @@ with sync_playwright() as p:
         assert response.status == 200, f"local link or asset {target} must return HTTP 200"
     for path, query, fragment in sorted(fragment_targets):
         target = path + (f"?{query}" if query else "") + f"#{fragment}"
+        reset_path = "/o-mne/" if path == "/" else "/"
+        page.goto(BASE_URL + reset_path, wait_until="domcontentloaded")
         response = page.goto(BASE_URL + target, wait_until="domcontentloaded")
         assert response and response.status == 200, f"deep link {target} must return HTTP 200"
         exists = page.evaluate(
@@ -76,6 +81,7 @@ with sync_playwright() as p:
             fragment,
         )
         assert exists, f"deep link fragment #{fragment} must exist on {path}"
+    page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     page.keyboard.press("Tab")
     assert page.locator(":focus").inner_text() == "Přeskočit na obsah"
     assert page.get_by_role("heading", name="Objevte svůj hlas. Otevřete svůj svět.").count() == 1
