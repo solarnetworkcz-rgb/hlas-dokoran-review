@@ -13,25 +13,22 @@ export const sourceLinks = {
 
 export const offers = [
   {
-    number: '01',
     title: 'Individuální práce s hlasem',
     text: 'Osobní prostor pro objevování hlasu, zpěvu a vlastního projevu.',
-    href: sourceLinks.individualVoice,
-    label: 'Podrobnosti na původním webu',
+    href: '/prace-s-hlasem/',
+    label: 'Podrobnosti o individuální práci',
   },
   {
-    number: '02',
-    title: 'Hlas Dokořán',
-    text: 'Hlasové dílny pro společnou práci s hlasem a prožitkem.',
-    href: sourceLinks.voiceWorkshop,
-    label: 'Více o hlasové dílně',
+    title: 'Hlasové dílny a kruhy',
+    text: 'Hlas Dokořán a Kruh Znění pro společnou práci s hlasem a písněmi.',
+    href: '/prace-s-hlasem/',
+    label: 'Prozkoumat dílny a kruhy',
   },
   {
-    number: '03',
-    title: 'Kruh Znění',
-    text: 'Společná setkání s mantrami a dalšími písněmi.',
-    href: sourceLinks.circleOfSound,
-    label: 'Více o Kruhu Znění',
+    title: 'Hudba a koncerty',
+    text: 'Album Volám Světlem a hudební programy Mon Akirah.',
+    href: '/hudba/',
+    label: 'Informace o hudbě a koncertech',
   },
 ];
 

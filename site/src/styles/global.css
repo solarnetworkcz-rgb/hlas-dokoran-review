@@ -40,8 +40,6 @@ p { margin-bottom: 1rem; }
 .main-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem 1.15rem; }
 .main-nav a { padding: .35rem 0; color: var(--muted); font-size: .88rem; font-weight: 600; text-decoration: none; }
 .main-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .45rem; }
-.main-nav a:last-child { padding: .42rem 1rem; color: white; background: var(--plum); border-radius: 2rem; }
-.main-nav a:last-child:hover { background: #402d3c; }
 
 .home-hero { position: relative; isolation: isolate; display: flex; min-height: 420px; align-items: center; overflow: hidden; margin-top: .5rem; padding: clamp(2rem, 5vw, 4rem); background: var(--rose); border-radius: 28px; }
 .hero-copy { position: relative; z-index: 1; max-width: 950px; }
@@ -54,21 +52,18 @@ p { margin-bottom: 1rem; }
 .button-outline:hover { color: var(--plum); background: #eee3e6; }
 .button-light { color: #483449; background: var(--white); border-color: var(--white); }
 .button-light:hover { color: #483449; background: #e8d9d9; }
-.hero-mark { position: absolute; z-index: -1; right: 6%; width: min(29vw, 340px); aspect-ratio: 1; border-radius: 50%; background: #d6bdc2; opacity: .46; }
-.ring { position: absolute; inset: 14%; border: 1px solid #9e7884; border-radius: 50%; }
-.ring-two { inset: 25%; transform: rotate(38deg) scaleX(.7); }
-.ring-three { inset: 37%; transform: rotate(-35deg) scaleX(.7); }
 
 .section { padding: clamp(3.2rem, 6vw, 5.2rem) 0; }
 .section-heading { max-width: 790px; margin-bottom: 2rem; }
 .section-heading h2 { margin-bottom: .75rem; }
+.offer-section .section-heading h2 { font-size: clamp(1.7rem, 2.4vw, 2rem); }
 .events-home { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: clamp(2rem, 7vw, 6rem); }
 .lead { max-width: 63ch; margin-bottom: 1.4rem; color: var(--muted); font-size: clamp(1.05rem, 1.65vw, 1.25rem); }
-.offer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.offer-card { display: flex; min-height: 270px; flex-direction: column; padding: 1.6rem; background: #f8f4ec; border: 1px solid var(--line); border-radius: 20px; }
-.offer-number { margin-bottom: 1.15rem; color: var(--gold); font-size: 1.45rem; font-weight: 650; }
-.offer-card p { color: var(--muted); }
-.offer-card a { margin-top: auto; font-weight: 700; }
+.offer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.4rem, 3vw, 2.5rem); }
+.offer-card { min-width: 0; }
+.offer-card h3 { margin-bottom: .6rem; font-size: clamp(1rem, 1.4vw, 1.125rem); letter-spacing: .025em; text-transform: uppercase; }
+.offer-card p { color: var(--muted); font-size: .94rem; }
+.offer-card a { display: inline-block; font-weight: 700; }
 .editorial-note { margin: 1rem 0 0; color: #695b62; font-size: .85rem; }
 .section-rose { background: var(--rose); }
 .section-plum { color: #fffaf6; background: var(--plum-deep); }
@@ -115,10 +110,8 @@ p { margin-bottom: 1rem; }
   .wrap { width: min(100% - 3rem, 1344px); }
   .header-inner { align-items: flex-start; flex-direction: column; justify-content: center; gap: .9rem; padding-block: 1.25rem; }
   .main-nav { justify-content: flex-start; gap: .35rem 1rem; }
-  .hero-mark { right: -2%; opacity: .28; }
   .split-layout { grid-template-columns: 1fr 1fr; gap: 2rem; }
   .events-home { gap: 2rem; }
-  .offer-card { min-height: 290px; }
 }
 @media (max-width: 680px) {
   .wrap { width: min(100% - 2rem, 1344px); }
@@ -126,14 +119,10 @@ p { margin-bottom: 1rem; }
   .header-inner { align-items: flex-start; gap: .8rem; }
   .main-nav { gap: .15rem .8rem; }
   .main-nav a { font-size: .82rem; }
-  .main-nav a:last-child { padding: .28rem .7rem; }
   .home-hero { min-height: 430px; align-items: flex-start; padding: 2rem 1.4rem; }
   .home-hero h1 { font-size: clamp(2.55rem, 11vw, 4rem); }
-  .hero-mark { right: -35%; bottom: -25%; width: 90%; }
   .desktop-break { display: none; }
   .offer-grid, .split-layout, .events-home { grid-template-columns: 1fr; }
-  .offer-card { min-height: unset; }
-  .offer-card a { margin-top: .5rem; }
   .section { padding-block: 3.2rem; }
   .page-intro { padding-top: 3rem; }
   .footer-inner { flex-direction: column; }

@@ -58,6 +58,12 @@ with sync_playwright() as p:
     assert nav.get_by_role("link").count() == 8
     nav_targets = nav.locator("a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
     assert set(nav_targets) == set(ROUTES[:8]), f"navigation route mismatch: {nav_targets}"
+    offer_headings = page.locator(".offer-card h3").all_text_contents()
+    assert offer_headings == [
+        "Individuální práce s hlasem",
+        "Hlasové dílny a kruhy",
+        "Hudba a koncerty",
+    ], f"home offer groups must match the Figma concept: {offer_headings}"
     for target in sorted(local_targets):
         response = page.request.get(BASE_URL + target)
         assert response.status == 200, f"local link or asset {target} must return HTTP 200"
