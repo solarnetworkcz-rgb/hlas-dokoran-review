@@ -1,47 +1,43 @@
 # Předání pro další Codex — Mon Akirah / Hlas Dokořán
 
-Stav k 20. 12. 2026, 18:58 UTC. Před změnou si přečti `AGENTS.md`, `DEVELOPMENT_LESSONS.md`, `VYVOJ_POLICY.json`, `docs/CODEX-HANDOFF.md` a `docs/CODEX-STATUS.md`.
+Stav ověřený 20. 12. 2026, 19:37 UTC. Začni kontrolou `git status`, větve a HEAD; [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) je autoritativní pro aktuální SHA. Aplikační změny jsou v `055415cf554fa530361c4fb421d4b6a81f74f9e2`; navazující commit pouze aktualizuje předání.
 
-## Repo a draft PR
+## Repo a návrh
 
-- Repo: `solarnetworkcz-rgb/hlas-dokoran-review`.
-- Pracovní větev: `feat/mon-akirah-public-site-prototype-20261220`.
-- Ověřený HEAD při aktualizaci: `e7ba8e06f2552bfce200f92877fa0cc70c39860d` (`docs: refresh Hlas Dokořán handoff evidence`).
-- Aplikační commit: `54c147a7388dad8bfc69ac7cf602956a9bb56d34`. Novější smoke harness commit `e7524f7fdd68aabcba37d15cc7c4ba7425845bb7` kontroluje relativní i fragmentové odkazy.
-- PR #3: https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3 — otevřený draft, proti `main`, bez merge.
-- Astro aplikace je v `site/`; původní `prototype/` a rootová prezentace byly zachovány.
+- Repo `solarnetworkcz-rgb/hlas-dokoran-review`, feature větev `feat/mon-akirah-public-site-prototype-20261220`.
+- Astro + TypeScript aplikace v `site/`; původní `prototype/`, rootový web a Blogger zůstávají zachované.
+- PR #3 zůstává otevřený jako draft proti `main`, bez merge.
+- Figma `YPgHmFKL05GnnBsjYrYAH7`, rám `1:2`. Úvod vychází z typografie, barevnosti, nadpisu/CTA a tří skupin nabídek z návrhu; výšku textu řeší přirozeně kvůli překryvu v pevných rozměrech reference. Statické obrázky ani SVG ve Figmě nejsou.
+- Vnitřní routy O mně, Práce s hlasem, Akce, Hudba, Theta Healing, Galerie a Kontakt používají stejný vizuální systém. Odkazování na původní zdroje, obsahová opatrnost a `noindex,nofollow` jsou zachované.
 
-## Figma a implementace
+## Ověřený obsah
 
-- Návrh je v souboru `YPgHmFKL05GnnBsjYrYAH7`, rám `1:2`. Figma read funguje.
-- Úvod přebírá krémovou/růžovou/švestkovou paletu, typografický směr, text CTA a tři skupiny: individuální hlas, dílny/kruhy, hudba/koncerty. Odstraněný kruhový dekor nebyl v návrhu.
-- Figma rám nemá statické fotografie ani SVG. Žádné cizí dočasné asset URL nezůstaly v kódu. Nadpis a perex používají přirozenou výšku; pevné rozměry z reference Figma MCP na screenshotu překrývaly dvouřádkový text.
-- Vnitřní stránky rozšiřují stejný vizuální systém. Odkazy, události a obsah zůstávají zdrojově bezpečné; schválení textů a médií ještě není hotové.
+- `site/src/content/site.ts`: nabídky, navigace, veřejné zdroje, osm názvů skladeb alba a dva koncertní programy.
+- `prototype/content/events.json` je jediný zdroj kalendáře; nyní nemá potvrzenou akci. Archivní termíny se nevydávají za budoucí.
+- Kontakt je přenesen z původního veřejného webu a musí se před produkcí znovu potvrdit. E-mailová přihláška žádá název akce, jméno a příjmení, e-mail a telefon; na zálohu se čeká do potvrzení místa.
+- Galerie čeká na skutečné fotografie se souhlasem. Hudba nemá externí nahrávky ani obal alba bez potvrzených práv. Theta Healing neobsahuje zdravotní tvrzení a není prezentován jako zdravotní péče.
 
-## Vercel preview
+## Lokální ověření aplikace na `055415c`
 
-- Projekt: `hlas-dokoran-preview`, ID `prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, tým `solarnetworkcz-4760`.
-- READY deployment přesného HEAD `e7ba8e06f2552bfce200f92877fa0cc70c39860d`: `dpl_GbecAL1uDjBgz5QoU9gZRZ2AYxWm`.
-- Přímá preview URL aktuálního nasazení: https://hlas-dokoran-preview-jv3giqz2l-solarnetworkcz-4760.vercel.app
-- Nejnovější ověřený deployment pro testovací commit `e7524f7`: `dpl_Cn6WfKn5UpfTBiyyL4pDo39jMbYT`, READY, https://hlas-dokoran-preview-d6a5ycg9v-solarnetworkcz-4760.vercel.app
-- Feature alias: https://hlas-dokoran-preview-git-feat-mon-ak-94e97d-solarnetworkcz-4760.vercel.app
-- Autentizovaný Vercel fetch ověřil všech 9 vygenerovaných HTML cest s HTTP 200 včetně `/404.html`; stránky mají meta `noindex,nofollow` i header `x-robots-tag: noindex`.
-- Stejný HTTP smoke na aktuálním HEAD potvrdil 200 na všech 9 cestách, správné titulky a obě ochrany proti indexaci.
-- Preview je chráněné týmovou SSO. `main` má automatické deploymenty vypnuté. Historický chybný alias z neúspěšného `main` deploymentu zůstal bez zásahu.
+Z kořene repozitáře:
 
-## Ověření
+```sh
+git status --short --branch
+git rev-parse HEAD
+cd site
+npm ci
+npm run check
+npm test
+npm run build
+npm run preview -- --port 8766
+```
 
-- `npm ci`: 270 balíčků; `npm run check`: 0 chyb/varování/hints; `npm test`: 4/4; `npm run build`: 9 rout; `npm audit --omit=optional`: 0 zranitelností.
-- `python3 scripts/check_prototype.py`: PASS, 24 odkazů a obsahové guardy.
-- `python3 scripts/check_events.py`: PASS, prázdný katalog a 6 fixtures.
-- `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_smoke.py` na `e7524f7`: PASS, 9 rout, 10 lokálních cest/assetů, 9 fragmentových deep linků, navigace, klávesnice, Figma skupiny nabídek, noindex a desktop/mobile bez overflow nebo chyb konzole.
-- `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_a11y.py`: PASS, axe-core WCAG 2.1 A/AA, 9 rout, 0 porušení.
-- GitHub Actions runy `50664997573`/`50665001817`: SUCCESS na `54c147a`; `50665515627`/`50665518979`: SUCCESS na `e7524f7`. CircleCI hlásí ERROR bez konfigurace v repozitáři.
-- GitHub Actions runy `50665962267` (push) a `50665967160` (pull request): SUCCESS na `e7ba8e06f2552bfce200f92877fa0cc70c39860d`.
+V dalším terminálu z kořene repozitáře spusť `python3 scripts/check_prototype.py`, `python3 scripts/check_events.py`, `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_smoke.py` a `CHROMIUM_PATH=/usr/bin/chromium python3 scripts/site_a11y.py`.
+- Výsledek: check PASS 0 diagnostics; tests 4/4; build 9 rout; audit 0 vulnerabilities; prototype/events PASS; browser smoke 9 rout, 11 lokálních odkazů/assetů, 9 fragmentů, desktop/mobil/keyboard/noindex bez chyb; axe WCAG 2.1 A/AA 9 rout, 0 porušení.
+- GitHub Actions push run [50670233871](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50670233871) a PR run [50670238559](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50670238559) jsou SUCCESS na SHA `055415c`.
 
-## Další hranice
+## Preview a hranice
 
-- PR #3 zůstává otevřený draft a nesloučený; popis PR byl aktualizován k ověřenému HEAD `e7ba8e0`.
-- Při dalším kroku nejprve zkontrolovat stav větve; případné doplnění dokumentace vyvolá nový Vercel preview deployment.
-- K obsahové přejímce potřebuje provozovatelka schválit texty, současný kontakt, odkazy, budoucí termíny a případná média. Zachovat noindex do přejímky.
-- Produkční nasazení, merge, změna DNS ani Bloggeru nebyly provedeny.
+- Vercel projekt `hlas-dokoran-preview` (`prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, tým `solarnetworkcz-4760`). READY deployment aplikace: `dpl_Fv6h8MEXvenkUXQnWe7vMPgrrXgi`, [chráněná URL](https://hlas-dokoran-preview-4uxl02a1e-solarnetworkcz-4760.vercel.app/). Přesný SHA `055415c`; všech 9 cest vrátilo 200 se správnými titulky, jedním H1, meta robots a `x-robots-tag` noindex.
+- Lokální `VYVOJ_POLICY.json` stále uvádí Pages jako publikační cíl a Actions jako nepotřebné, zatímco aplikace používá izolovaný Vercel preview. Nerozšiřuj to do produkce bez rozhodnutí vlastníka. Vercel preview může fungovat bez této změny.
+- Neprováděj merge, produkční deploy, změnu DNS/domény ani úpravu Bloggeru. Před ostrým spuštěním je potřeba redakční přejímka textů, kontaktu, aktuální nabídky, odkazů a médií a vypnutí `noindex` až po výslovném souhlasu.
