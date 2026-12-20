@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Optional Playwright smoke check. Requires Python package playwright + Chromium."""
+from playwright.sync_api import sync_playwright
+from shutil import which
+from os import environ
+
+URL = "http://127.0.0.1:8765/prototype/"
+
+with sync_playwright() as p:
+    executable = environ.get("CHROMIUM_PATH") or which("chromium") or which("chromium-browser")
+    browser = p.chromium.launch(headless=True, executable_path=executable, args=["--no-sandbox"])
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    response = page.goto(URL, wait_until="domcontentloaded")
+    assert response and response.status == 200, "prototype must return HTTP 200"
+    assert page.title()
+    assert page.locator("main").count() == 1
+    assert page.locator("nav a").count() >= 5
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "desktop overflow"
+    page.keyboard.press("Tab")
+    assert page.locator(":focus").inner_text() == "Přeskočit na obsah"
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "mobile overflow"
+    print("PASS: HTTP, document, navigation, keyboard skip link, 1280px and 390px layouts")
+    browser.close()
