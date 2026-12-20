@@ -9,7 +9,8 @@ Aktualizováno: 2026-12-20 (Codex Cloud read-only access diagnostics)
 - Figma: v Codexu není Figma MCP nástroj. Uživatelův Figma file key `YPgHmFKL05GnnBsjYrYAH7` byl testován přes `www.figma.com/design/...` i `api.figma.com/v1/files/...`; oba požadavky skončily `Tunnel connection failed: 403 Forbidden` ještě na síťovém proxy. Cloud desktop capability je hlášena enabled, ale sdílený browser runtime v tomto tasku vrací `Browser runtime unavailable`. Autentizace a oprávnění k Figma souboru proto nelze ověřit.
 - Vercel: v Codexu není Vercel MCP nástroj, v kontejneru není `vercel` CLI ani `VERCEL_*` binding. `environment_status` ukazuje prázdné secret/runtime variable bindings. Síť do `api.vercel.com` funguje, ale read-only `GET /v9/projects` vrací HTTP 403 s JSON `missing authentication token`; proto nelze přečíst projekty ani ověřit právo k bezpečnému preview projektu. V repozitáři není `.vercel/project.json` ani `vercel.json`. Nic nebylo nasazeno.
 - Načteno issue handoff z feature větve a inventura z `docs/mon-akirah-restart-20261220`; aplikace je zatím jen statický HTML prototyp v `prototype/`. Nenalezen jiný checkout kanonické aplikace.
-- PR #3 je otevřený draft, base `main`, HEAD přesně `a9933dffb80a0beefbaef8a11edc0d742e8c2dce`; zůstává bez merge.
+- PR #3 je otevřený draft, base `main`; zůstává bez merge. Commit `a9933dffb80a0beefbaef8a11edc0d742e8c2dce` byl přesný checkout/remote HEAD při testu Playwright.
+- Aktuální HEAD PR po diagnostickém commitu: `e176a302ded260a485bc5cc761c4a97e9e158d86`. CI na tomto dokumentačním commitu prošlo.
 
 ## Ověření
 
