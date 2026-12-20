@@ -1,6 +1,6 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Aktualizováno: 20. 12. 2026, 17:17 UTC
+Aktualizováno: 20. 12. 2026, 18:52 UTC
 
 ## Stav projektu
 
@@ -60,3 +60,14 @@ MVP je lokálně sestavitelné a kvalifikované na uvedeném aplikačním SHA. S
 - Na přesném zdrojovém tree proběhlo `npm ci`, `npm run check` (0 chyb/varování/hints), `npm test` (4/4), `npm run build` (9 rout), `npm audit --omit=optional` (0 zranitelností), `python3 scripts/check_prototype.py`, `python3 scripts/check_events.py`, `python3 scripts/site_smoke.py` a `python3 scripts/site_a11y.py`.
 - Browser smoke prošel na desktopu i mobilu: všech 9 rout, 9 různých lokálních cest/assetů, 0 deep-link fragmentů aktuálně v obsahu a žádná chyba konzole. axe-core WCAG 2.1 A/AA: 9 rout, 0 porušení.
 - Lokální katalog událostí zůstává prázdný. Tento výsledek nepřijímá texty, kontakt, média ani budoucí termíny a nepovoluje produkční publikaci.
+
+## Fragmentová regrese a aktuální strom — 20. 12. 2026, 18:50 UTC
+
+- Aktuální výchozí strom před změnou testu byl `54c147a7388dad8bfc69ac7cf602956a9bb56d34`; zahrnoval souběžnou úpravu domovské stránky podle Figmy. Testovací oprava je commit `e7524f7fdd68aabcba37d15cc7c4ba7425845bb7`, tree `6456ba4aca8cfc7b4fbeca382fe080fb082400c5`.
+- Detection gap: původní výběr kontroloval jen odkazy začínající `/`. Fragmentové odkazy jako `href="#main"` a relativní odkazy se do coverage nedostaly, takže dřívější údaj o nule fragmentů nebyl důkazem jejich absence.
+- Oprava: `scripts/site_smoke.py` nyní normalizuje všechny lokální `href`, `src` a `poster` přes `URL`, sbírá všechny interní `<a href>`, testuje každý fragment z nové navigace a poté znovu načte úvodní stránku pro klávesnicový test.
+- Přesný source tree `e7524f7`: `npm ci` (270 balíčků), `npm run check` (0 chyb/varování/hints), `npm test` (4/4), `npm run build` (9 rout), `npm audit --omit=optional` (0 zranitelností), `python3 scripts/check_prototype.py`, `python3 scripts/check_events.py`, `python3 scripts/playwright_smoke.py`, `python3 scripts/site_smoke.py`, `python3 scripts/site_a11y.py` a `git diff --check`: PASS.
+- Built-site browser smoke: 9 rout, 10 unikátních lokálních cest/assetů a 9 deep-link fragmentů; všechny cíle HTTP 200, bez chyb konzole a bez desktop/mobile overflow. axe-core WCAG 2.1 A/AA: 9 rout, 0 porušení. Prototypový browser smoke: PASS na desktopu i mobilu.
+- GitHub Actions push run `50665515627` a pull-request run `50665518979`: oba SUCCESS na `e7524f7`; všechny build a oba browser kroky proběhly. Vercel deployment `dpl_Cn6WfKn5UpfTBiyyL4pDo39jMbYT` je READY pro tentýž SHA. Preview je SSO chráněné; live HTTP smoke ani bypass nebyly použity.
+- Při lokálním ověření Playwright nejprve správně selhal kvůli chybějícímu Chromium; po instalaci browser runtime smoke odhalil vlastní testovací chybu při navigaci na hash stejné stránky. Harness nyní před každým deep linkem otevře jinou routu, ověří HTTP odpověď a po fragmentové smyčce znovu nastaví úvodní stránku. Nový smoke PASS pokrývá původní mezeru.
+- Obsahová a publikační přejímka zůstává beze změny. Bez merge/produkčního deploye; `noindex,nofollow`, SECURITY_HOLD a RELEASE_HOLD trvají.
