@@ -25,8 +25,9 @@ Aktuální stav: 20. 12. 2026 UTC. Nejdřív si přečti `AGENTS.md`, `DEVELOPME
 - Funkční feature-branch preview alias:
   https://hlas-dokoran-preview-git-feat-mon-ak-94e97d-solarnetworkcz-4760.vercel.app
 - Ověřený deployment `dpl_EqDmRi6oDX9XcPQHFfcoUrPNn1k4`, READY, ze SHA `27d482bb4e25fe05d7f5d74657ad939119ee61ab`. Kořen a `/akce/` vrátily HTTP 200.
+- Nejnovější branch preview deployment `dpl_23Yzqa2KqkvA5amJQjahTKHbH6Pc`, READY, ze SHA `dbf8a986d7aec7f88c6750c0edc01a853dc7a373` (dokumentační commit nad nezměněným webem). Stejný branch alias nyní ukazuje na tento build; kořen i `/akce/` vrátily 200.
 - Preview dědí týmovou SSO ochranu; není připojena vlastní doména. V nastavení projektu je vypnut Vercel preview feedback; další deployment jej převezme.
-- Poznámka k prvnímu pokusu: při vytvoření projektu Vercel skutečně spustil build `main` s target `production`, ačkoliv nástroj jej popsal jako preview. Build skončil před kompilací, protože `main` neobsahuje root složku `site/` (`NOW_SANDBOX_WORKER_ROOTDIR_NOT_EXIST`). Žádná stránka se tímto deploymentem nevytvořila. Funkční preview bylo vytvořeno jako další deployment bez production targetu z feature SHA výše. V `site/vercel.json` jsou automatické deploymenty `main` vypnuty. Nepovyšovat preview ani nepřidávat produkční alias.
+- Poznámka k prvnímu pokusu: při vytvoření projektu Vercel skutečně spustil build `main` s target `production`, ačkoliv nástroj jej popsal jako preview. Build skončil před kompilací, protože `main` neobsahuje root složku `site/` (`NOW_SANDBOX_WORKER_ROOTDIR_NOT_EXIST`). Alias `https://hlas-dokoran-preview-git-main-solarnetworkcz-4760.vercel.app` zůstal přiřazen k této chybové deployment kartě a zobrazuje Vercel failure page bez obsahu webu. Konektor nenabízí operaci pro odebrání aliasu a Cloud browser runtime se nepodařilo spustit; jeho vyčištění zůstává otevřeným úklidovým bodem. Funkční feature preview je oddělené a neobsahuje produkční obsah. V `site/vercel.json` jsou automatické deploymenty `main` vypnuty. Nepovyšovat preview ani nepřidávat další produkční alias.
 
 ## Ověření
 
@@ -35,7 +36,7 @@ Aktuální stav: 20. 12. 2026 UTC. Nejdřív si přečti `AGENTS.md`, `DEVELOPME
 - `python3 scripts/check_events.py`: PASS (6 fixtures).
 - `python3 scripts/site_smoke.py`: PASS na devíti routách, desktopu i mobilu.
 - `python3 scripts/site_a11y.py`: PASS, axe-core bez porušení WCAG 2.1 A/AA.
-- GitHub Actions `Prototype smoke checks`, run 50639258187: PASS. Legacy CircleCI status je ERROR, protože v repozitáři není CircleCI konfigurace.
+- GitHub Actions `Prototype smoke checks`, run 50639789080 na SHA `dbf8a98`: PASS. Legacy CircleCI status je ERROR, protože v repozitáři není CircleCI konfigurace.
 - Lighthouse: Performance 100, Accessibility 100, Best Practices 100, SEO 60; nižší SEO je očekávaný výsledek noindex na pracovním webu.
 - Live Vercel preview: root i `/akce/` HTTP 200; stránky posílají meta `noindex,nofollow` i response header `x-robots-tag: noindex`.
 

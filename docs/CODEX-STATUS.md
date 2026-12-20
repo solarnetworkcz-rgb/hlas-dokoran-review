@@ -1,6 +1,6 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Aktualizováno: 20. 12. 2026, 14:50 UTC
+Aktualizováno: 20. 12. 2026, 14:53 UTC
 
 ## Stav projektu
 
@@ -12,7 +12,7 @@ Aktualizováno: 20. 12. 2026, 14:50 UTC
   `https://hlas-dokoran-preview-git-feat-mon-ak-94e97d-solarnetworkcz-4760.vercel.app`
   Konkrétní ověřený deployment: `dpl_EqDmRi6oDX9XcPQHFfcoUrPNn1k4`, zdrojový SHA `27d482bb4e25fe05d7f5d74657ad939119ee61ab`, stav READY. Kořen i `/akce/` vrátily HTTP 200.
 - Vercel preview je chráněn výchozí týmovou SSO ochranou. Není připojena vlastní doména. Stránky mají `noindex,nofollow`.
-- Vercel vytvoření projektu vyvolalo nejprve neúspěšný pokus z `main`, označený jako production. Skončil před buildem chybou chybějící složky `site/`; web se z něj nezkompiloval ani nezveřejnil. Následný funkční deployment je preview z feature větve a přesného SHA výše. V `site/vercel.json` je `main` automaticky vypnutý.
+- Vercel vytvoření projektu vyvolalo nejprve neúspěšný pokus z `main`, označený jako production. Skončil před buildem chybou chybějící složky `site/`; aplikace se z něj nezkompilovala. Vercel přiřadil alias `https://hlas-dokoran-preview-git-main-solarnetworkcz-4760.vercel.app`, který nyní zobrazuje stránku Vercel „Deployment has failed“, nikoli web. Alias zůstává přiřazený k neúspěšnému deploymentu; Vercel konektor nenabízí jeho odstranění a Cloud browser runtime v tomto tasku nelze spustit. Funkční feature preview je oddělené a ověřené. V `site/vercel.json` je `main` automaticky vypnutý.
 - Původní Figma návrh byl přečten přes konektor: file key `YPgHmFKL05GnnBsjYrYAH7`, frame `1:2`. Implementace přebírá krémové pozadí, růžové a švestkové plochy, Inter, širokou titulní kompozici a karty nabídek. Fotografie nebyly přidány bez schválených práv.
 
 ## Obsah a bezpečné hranice
@@ -31,7 +31,7 @@ Aktualizováno: 20. 12. 2026, 14:50 UTC
 - axe-core nad všemi devíti routami: PASS, nula porušení WCAG 2.1 A/AA.
 - Lighthouse pro lokální web: Performance 100, Accessibility 100, Best Practices 100, SEO 60. SEO audit indexovatelnosti záměrně neprojde kvůli `noindex,nofollow`.
 - `git diff --check`: PASS.
-- GitHub Actions `Prototype smoke checks`, run 50639258187 na SHA `27d482b`: PASS. Combined status dále obsahuje starý CircleCI check ERROR, protože repozitář nemá CircleCI konfiguraci; to neovlivnilo úspěch GitHub Actions.
+- GitHub Actions `Prototype smoke checks`, run 50639789080 na branch head `dbf8a98`: PASS. Combined status dále obsahuje CircleCI check ERROR, protože repozitář nemá CircleCI konfiguraci; to neovlivnilo úspěch GitHub Actions.
 - Vercel deployment z feature SHA je READY; živé načtení kořene i `/akce/` vrátilo 200 a zachovalo meta noindex.
 
 ## Další kroky po předání
