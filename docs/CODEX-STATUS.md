@@ -1,11 +1,11 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Aktualizováno: 20. 12. 2026, 18:52 UTC
+Aktualizováno: 20. 12. 2026, 18:58 UTC
 
 ## Zdroj, Figma a PR
 
 - Repo: `solarnetworkcz-rgb/hlas-dokoran-review`, feature větev `feat/mon-akirah-public-site-prototype-20261220`.
-- Aplikační commit: `54c147a7388dad8bfc69ac7cf602956a9bb56d34` (`feat: align homepage with Figma concept`). Následný commit testovacího harnessu `e7524f7fdd68aabcba37d15cc7c4ba7425845bb7` rozšířil kontrolu na relativní odkazy a fragmenty.
+- Ověřený HEAD při této aktualizaci: `e7ba8e06f2552bfce200f92877fa0cc70c39860d` (`docs: refresh Hlas Dokořán handoff evidence`). Aplikační commit: `54c147a7388dad8bfc69ac7cf602956a9bb56d34` (`feat: align homepage with Figma concept`). Commit testovacího harnessu `e7524f7fdd68aabcba37d15cc7c4ba7425845bb7` rozšířil kontrolu na relativní odkazy a fragmenty.
 - PR #3 je otevřený draft proti `main`; není sloučený. Původní `prototype/`, rootová prezentace, `main`, Blogger ani DNS se neměnily.
 - Figma soubor `YPgHmFKL05GnnBsjYrYAH7`, rám `1:2`, byl přes konektor dostupný ke čtení. Úvod nyní používá barvy, typografický směr a tři skupiny nabídek z návrhu; byl odstraněn dekorativní kruhový motiv, který ve Figmě není. Rám neposkytuje žádné statické obrázky/SVG k přenosu.
 - Referenční výstup Figma MCP používal pevné výšky kratší než dvouřádkový nadpis a perex; v přiloženém screenshotu se proto překrývaly. Implementace nechává obsah přirozeně vysoký a text čitelný. Figma soubor nebyl upraven; technická zpětná vazba na tento výstup byla odeslána Figma MCP.
@@ -25,6 +25,7 @@ Aktualizováno: 20. 12. 2026, 18:52 UTC
 - `git diff --check`: PASS.
 - Playwright v tomto Cloud prostředí hledal chybějící vlastní headless bundle; testy prošly s dostupným systémovým Chromium `/usr/bin/chromium`, bez instalace dalšího prohlížeče.
 - GitHub Actions `Prototype smoke checks`: run `50664997573` (push) i `50665001817` (pull request) skončily SUCCESS na `54c147a`. Po rozšíření browser smoke testu skončily SUCCESS i runy `50665515627` (push) a `50665518979` (pull request) na `e7524f7`.
+- Po dokumentačním commitu `e7ba8e0` skončily na aktuálním HEAD SUCCESS i GitHub Actions runy `50665962267` (push) a `50665967160` (pull request).
 - Status `CircleCI Pipeline` je ERROR, protože repozitář nemá CircleCI konfiguraci; není to selhání produktového testu.
 
 ## Browser-smoke coverage
@@ -35,10 +36,12 @@ Aktualizováno: 20. 12. 2026, 18:52 UTC
 
 ## Vercel preview
 
-- Projekt `hlas-dokoran-preview`, ID `prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, běží mimo produkční target; deployment `dpl_AYuLWDtPQVd2kYcvpH22C2TigD8o` je READY pro commit `54c147a`.
+- Projekt `hlas-dokoran-preview`, ID `prj_bZ8XZOAEnb6agToePcFnSY6o2lzk`, běží mimo produkční target.
 - Přímá URL deploymentu `54c147a`: `https://hlas-dokoran-preview-i3cagxxvo-solarnetworkcz-4760.vercel.app`. Následující testovací commit `e7524f7` má READY deployment `dpl_Cn6WfKn5UpfTBiyyL4pDo39jMbYT` na `https://hlas-dokoran-preview-d6a5ycg9v-solarnetworkcz-4760.vercel.app`.
+- Aktuální HEAD `e7ba8e0` má READY deployment `dpl_GbecAL1uDjBgz5QoU9gZRZ2AYxWm` na `https://hlas-dokoran-preview-jv3giqz2l-solarnetworkcz-4760.vercel.app`; Vercel metadatům odpovídá přesný SHA a feature větev.
 - Feature alias: `https://hlas-dokoran-preview-git-feat-mon-ak-94e97d-solarnetworkcz-4760.vercel.app`.
 - Autentizovaný Vercel HTTP smoke nad deploymentem `e7524f7` vrátil HTTP 200 na všech osmi obsahových routách i `/404.html`; všech devět odpovědí zachovalo meta `noindex,nofollow` a response header `x-robots-tag: noindex`. Úvod vrací všechny tři skupiny nabídek z Figmy.
+- Autentizovaný HTTP smoke nad aktuálním deploymentem `e7ba8e0` znovu ověřil všech 9 rout: HTTP 200, správné titulky, meta `noindex,nofollow` a response header `x-robots-tag: noindex`.
 - Vercel SSO ochrana zůstává zapnutá. Není vlastní doména ani produkční alias pro nový web. Automatické deploymenty z `main` jsou vypnuté v `site/vercel.json`.
 - Historický neúspěšný deployment z `main` a jeho chybný alias zůstaly beze změny; funkční feature preview je od něj oddělené.
 
