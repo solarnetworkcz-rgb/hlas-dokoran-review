@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import OfferCard from '../../components/OfferCard.astro';
+import Notice from '../../components/Notice.astro';
+import { offers } from '../../content/site';
+---
+
+<BaseLayout title="Práce s hlasem" active="/prace-s-hlasem/" description="Individuální práce s hlasem, hlasové dílny Hlas Dokořán a Kruh Znění.">
+  <PageIntro eyebrow="PRÁCE S HLASEM" title="Najděte svou cestu k hlasu" lead="Různé podoby práce s hlasem — od individuálních setkání až po společné znění. Konkrétní podmínky, termíny a přihlášení ověřte v původních zdrojích." />
+  <section class="section">
+    <div class="wrap">
+      <div class="offer-grid">
+        {offers.map((offer) => <OfferCard {...offer} />)}
+      </div>
+      <Notice title="Před přihlášením">
+        <p>Aktuální rozvrhy, místa a podmínky je třeba ověřit přímo u pořadatelky. Přihlášky probíhají e-mailem; případnou zálohu plaťte až po potvrzení volného místa.</p>
+      </Notice>
+    </div>
+  </section>
+</BaseLayout>

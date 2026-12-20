@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
+import { publicEmail, sourceLinks } from '../../content/site';
+---
+
+<BaseLayout title="Kontakt" active="/kontakt/" description="Kontakt na Mon Akirah a bezpečný postup přihlášení na akce e-mailem.">
+  <PageIntro eyebrow="KONTAKT" title="Těším se na setkání." lead="Pro dotaz nebo přihlášení na akci napište e-mail. Aktuální kontakt potvrďte před případnou veřejnou publikací webu." />
+  <section class="section section-contact">
+    <div class="wrap contact-panel">
+      <p class="eyebrow">VEŘEJNÝ E-MAIL Z PŮVODNÍHO WEBU</p>
+      <a class="contact-email" href={'mailto:' + publicEmail + '?subject=Dotaz%20-%20Hlas%20Dokoran'}>{publicEmail}</a>
+      <Notice>
+        <p>U přihlášky uveďte jméno, název akce a kontakt. Vyčkejte na potvrzení volného místa; případná záloha se řeší až poté. Zde se žádný formulář ani platba neodesílá.</p>
+      </Notice>
+      <p class="editorial-note">Adresa byla převzata z veřejné stránky a její aktuálnost čeká na potvrzení.</p>
+      <p><a class="text-link" href={sourceLinks.contact}>Úplné kontaktní informace na původním webu</a></p>
+    </div>
+  </section>
+</BaseLayout>

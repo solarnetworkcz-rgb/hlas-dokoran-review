@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
+import { sourceLinks } from '../../content/site';
+---
+
+<BaseLayout title="Hudba" active="/hudba/" description="Album Volám Světlem a hudební programy Mon Akirah.">
+  <PageIntro eyebrow="HUDBA A KONCERTY" title="Volám Světlem" lead="Autorské album Mon Akirah a hudební programy Hlasem Do Kořenů a Le´HarMonja." />
+  <section class="section">
+    <div class="wrap split-layout">
+      <div>
+        <h2>Hudební svět Mon Akirah</h2>
+        <p class="lead">Informace o albu, možnostech jeho získání a aktuálních koncertech zatím najdete na původním webu. Do nové galerie nevkládáme obaly, nahrávky ani fotografie bez ověření práv.</p>
+        <a class="button" href={sourceLinks.music}>Informace o albu Volám Světlem</a>
+      </div>
+      <Notice title="Programy">
+        <ul class="plain-list">
+          <li>Hlasem Do Kořenů</li>
+          <li>Le´HarMonja</li>
+        </ul>
+        <p>Aktuální termíny koncertů budou uvedeny v kalendáři po potvrzení.</p>
+      </Notice>
+    </div>
+  </section>
+</BaseLayout>

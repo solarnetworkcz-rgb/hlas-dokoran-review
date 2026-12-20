@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
+import { sourceLinks } from '../../content/site';
+---
+
+<BaseLayout title="O mně" active="/o-mne/" description="Představení Mon Akirah a odkazy na ověřené informace z původního webu.">
+  <PageIntro eyebrow="O MNĚ" title="Mon Akirah a její cesta hlasem" lead="Poznejte dosavadní cestu a tvorbu Mon Akirah. Osobní texty a reference pro tento web čekají na redakční potvrzení." />
+  <section class="section">
+    <div class="wrap narrow-content">
+      <h2>Vítejte v mém světě</h2>
+      <p class="lead">Podrobnější životopis, publikované rozhovory a další informace zatím najdete na původním webu. Nový web je nepřebírá jako finální text, dokud nebude ověřeno jejich aktuální znění a původ.</p>
+      <Notice title="Redakční stav">
+        <p>Stránka neuvádí neověřené certifikace, reference ani citace. Obsah této části doplníme po kontrole s Mon Akirah.</p>
+      </Notice>
+      <p class="action-row"><a class="button" href={sourceLinks.biography}>Otevřít původní životopis</a></p>
+    </div>
+  </section>
+</BaseLayout>

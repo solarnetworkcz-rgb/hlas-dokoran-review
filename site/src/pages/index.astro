@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OfferCard from '../components/OfferCard.astro';
+import Notice from '../components/Notice.astro';
+import { offers, sourceLinks, publicEmail } from '../content/site';
+import { partitionPublishedEvents } from '../lib/events';
+import eventData from '../../../prototype/content/events.json';
+
+const { upcoming } = partitionPublishedEvents(eventData);
+---
+
+<BaseLayout
+  title="Úvod"
+  active="/"
+  description="Mon Akirah – Hlas Dokořán. Setkávání s hlasem, hudbou a vědomým prožitkem."
+>
+  <div class="wrap">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">HLAS DOKOŘÁN · HLASOVÉ DÍLNY &amp; HUDBA</p>
+        <h1 id="hero-title">Objevte svůj hlas.<br />Otevřete svůj svět.</h1>
+        <p class="hero-lead">Setkávání s hlasem, hudbou a vědomým prožitkem.<br class="desktop-break" /> Individuální lekce, hlasové dílny a koncerty Mon Akirah.</p>
+        <a class="button" href="/prace-s-hlasem/">Prozkoumat hlasové dílny</a>
+      </div>
+      <div class="hero-mark" aria-hidden="true">
+        <span class="ring ring-one"></span><span class="ring ring-two"></span><span class="ring ring-three"></span>
+      </div>
+    </section>
+
+    <section class="section offer-section" aria-labelledby="offers-title">
+      <div class="section-heading">
+        <p class="eyebrow">CESTY KE SPOLEČNÉMU SETKÁNÍ</p>
+        <h2 id="offers-title">Cesty, kterými se můžeme potkat</h2>
+        <p class="lead">Individuální práce s hlasem, společné dílny i hudba a koncerty.</p>
+      </div>
+      <div class="offer-grid">
+        {offers.map((offer) => <OfferCard {...offer} />)}
+      </div>
+      <p class="editorial-note">Obsah vychází z veřejně dostupných informací původního webu a čeká na redakční kontrolu.</p>
+    </section>
+  </div>
+
+  <section class="section section-rose" aria-labelledby="about-title">
+    <div class="wrap split-layout">
+      <div>
+        <p class="eyebrow">O MNĚ</p>
+        <h2 id="about-title">Mon Akirah a její cesta hlasem</h2>
+        <p class="lead">Více o dosavadní cestě, tvorbě a zkušenostech najdete na původním webu. Životopis a další osobní informace zde doplníme po redakčním potvrzení.</p>
+        <a class="text-link" href="/o-mne/">Poznat Mon Akirah</a>
+      </div>
+      <blockquote class="quote-panel">„Vítejte v mém světě.“<cite>— původní web Mon Akirah</cite></blockquote>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="events-title">
+    <div class="wrap events-home">
+      <div>
+        <p class="eyebrow">KALENDÁŘ</p>
+        <h2 id="events-title">Akce a setkání</h2>
+        <p class="lead">{upcoming.length ? 'Ověřené termíny najdete v kalendáři.' : 'Aktuální termíny zatím ověřujeme. Starší akce nezobrazujeme jako budoucí.'}</p>
+      </div>
+      <div class="event-summary">
+        {upcoming.length ? <p>{upcoming.length} potvrzených termínů</p> : <p>Nové termíny zveřejníme po potvrzení pořadatelkou.</p>}
+        <a class="button button-outline" href="/akce/">Přejít do kalendáře</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-plum" aria-labelledby="music-title">
+    <div class="wrap split-layout">
+      <div>
+        <p class="eyebrow">HUDBA A KONCERTY</p>
+        <h2 id="music-title">Volám Světlem</h2>
+        <p class="lead">Autorské album Mon Akirah a její hudební svět. Informace o albu a programech Hlasem Do Kořenů a Le´HarMonja vedou na původní web.</p>
+        <a class="button button-light" href="/hudba/">Prozkoumat hudbu</a>
+      </div>
+      <div class="plum-note">
+        <p class="quote">Hudba, která dává hlasu prostor zaznít.</p>
+        <a class="light-link" href={sourceLinks.music}>Informace o albu Volám Světlem</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-rose">
+    <div class="wrap split-layout">
+      <div>
+        <p class="eyebrow">DALŠÍ OBLASTI</p>
+        <h2>Theta Healing</h2>
+        <p class="lead">Aktuální nabídku a termíny je třeba před zveřejněním ověřit.</p>
+        <a class="text-link" href="/theta-healing/">Informace o Theta Healing</a>
+      </div>
+      <Notice>
+        <p>Tato metoda není zdravotní péčí ani náhradou lékařské diagnostiky či léčby. Neuvádíme zde zdravotní účinky.</p>
+      </Notice>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="gallery-title">
+    <div class="wrap split-layout">
+      <div>
+        <p class="eyebrow">FOTOGRAFIE A ZÁZNAMY</p>
+        <h2 id="gallery-title">Galerie</h2>
+        <p class="lead">Fotografie a záznamy doplníme po ověření práv a souhlasů. Tento náhled neobsahuje ilustrační záběry vydávané za skutečné události.</p>
+      </div>
+      <a class="button button-outline" href="/galerie/">Prohlédnout galerii</a>
+    </div>
+  </section>
+
+  <section class="section section-contact" aria-labelledby="contact-title">
+    <div class="wrap contact-panel">
+      <p class="eyebrow">NAPIŠTE MI</p>
+      <h2 id="contact-title">Těším se na setkání.</h2>
+      <p class="lead">Přihlášky na akce probíhají e-mailem. Počkejte na potvrzení volného místa před případnou úhradou zálohy.</p>
+      <a class="contact-email" href={'mailto:' + publicEmail + '?subject=Dotaz%20-%20Hlas%20Dokoran'}>{publicEmail}</a>
+      <p class="editorial-note">Kontakt je převzat z veřejné stránky původního webu a čeká na potvrzení aktuálnosti.</p>
+    </div>
+  </section>
+</BaseLayout>

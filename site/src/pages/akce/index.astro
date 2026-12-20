@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
+import { partitionPublishedEvents, formatEventDate } from '../../lib/events';
+import { sourceLinks } from '../../content/site';
+import eventData from '../../../../prototype/content/events.json';
+
+const { upcoming, archive } = partitionPublishedEvents(eventData);
+---
+
+<BaseLayout title="Akce" active="/akce/" description="Kalendář ověřených budoucích akcí Mon Akirah a archiv dřívějších termínů.">
+  <PageIntro eyebrow="KALENDÁŘ" title="Akce a setkání" lead="Budoucí termíny se zobrazí až po potvrzení pořadatelkou. Dřívější akce patří do archivu." />
+  <section class="section">
+    <div class="wrap narrow-content">
+      <h2>Nadcházející akce</h2>
+      {upcoming.length ? (
+        <ol class="event-list" aria-label="Potvrzené nadcházející akce">
+          {upcoming.map((event) => (
+            <li class="event-item">
+              <h3>{event.title}</h3>
+              <time datetime={event.startAt}>{formatEventDate(event.startAt)}</time>
+              {event.place && <p>{event.place}</p>}
+              {event.detailsUrl && <a href={event.detailsUrl}>Podrobnosti a přihlášení</a>}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <Notice title="Aktuální termíny zatím ověřujeme">
+          <p>V tomto kalendáři nejsou žádné potvrzené budoucí akce. Archivní termíny zde neuvádíme jako nadcházející.</p>
+        </Notice>
+      )}
+      {archive.length > 0 && (
+        <section class="archive-section" aria-labelledby="archive-title">
+          <h2 id="archive-title">Archiv akcí</h2>
+          <ol class="event-list" aria-label="Archiv zveřejněných akcí">
+            {archive.map((event) => (
+              <li class="event-item">
+                <h3>{event.title}</h3>
+                <time datetime={event.startAt}>{formatEventDate(event.startAt)}</time>
+                {event.place && <p>{event.place}</p>}
+                {event.detailsUrl && <a href={event.detailsUrl}>Podrobnosti</a>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <p class="action-row"><a class="button button-outline" href={sourceLinks.calendar}>Původní kalendář akcí</a></p>
+      <p class="editorial-note">Kalendář upravují soubory v repozitáři. Podrobnosti postupu jsou v README této aplikace.</p>
+    </div>
+  </section>
+</BaseLayout>

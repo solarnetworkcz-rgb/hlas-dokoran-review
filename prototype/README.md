@@ -2,6 +2,8 @@
 
 Tato složka obsahuje **první funkční statický prototyp** budoucího webu Hlas Dokořán. Není to schválený produkční web. Původní zákaznická prezentace v kořeni repozitáře zůstává beze změny.
 
+Nová Astro aplikace pro další vývoj a Vercel preview je v site/. Prototyp zůstává zachovaný a jeho content/events.json je jediným zdrojem kalendáře pro obě verze.
+
 ## Spuštění a kontrola
 
 Spusťte statický HTTP server z kořene repozitáře (`python3 -m http.server 8765`) a otevřete `/prototype/`. Přímé otevření přes `file://` nezpřístupní JSON katalog akcí.
@@ -31,9 +33,9 @@ Web je HTML/CSS s jedním malým lokálním skriptem pro zobrazení editovateln�
 1. Převzít a zmapovat všechny původní URL, obsah a média; vypracovat mapování přesměrování.
 2. Sladit implementaci s Figmou a schválit fotografie, texty a vizuální identitu.
 3. Připravit editovatelný kalendář s ověřenými budoucími termíny a archivem.
-4. Rozhodnout způsob redakční správy — Astro + CMS nebo alternativní WordPress.
+4. Pokračovat v Astro aplikaci v site/; redakční obsah je uložen v souborech Git a nevyžaduje externí CMS.
 5. Rozšířit Playwright/axe pokrytí, obsahové testy a SEO po schválení webu; dosavadní smoke a Lighthouse výsledky jsou uvedeny v `docs/CODEX-STATUS.md`.
-6. Vytvořit testovací Vercel projekt až po zpřístupnění Vercel oprávnění. Původní Blogger ponechat nezměněný.
+6. Vytvořit pouze izolované Vercel preview z feature větve. Původní Blogger ponechat nezměněný.
 
 ## Zdroje
 
