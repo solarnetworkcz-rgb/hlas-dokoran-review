@@ -19,6 +19,7 @@ Aktualizováno: 2026-07-14 (cloud task)
 - Blogger feed: `PASS` — Pages Atom feed nahlásil 62 stránek (7 read-only požadavků) a Posts feed 1 příspěvek. GET kontrola všech 63 inventarizovaných URL vrátila HTTP 200. Všechny položky jsou v `docs/MIGRATION-URL-INVENTORY.csv` a obsah zůstává nezkontrolovaný. Sitemap obsahovala pouze jednu URL. Média nejsou pokryta.
 - Build není relevantní (samostatný HTML soubor bez build systému). Vercel preview: `NOT RUN`.
 - Prototyp doplněn o přímé navigační cíle Theta Healing a Galerie. Theta sekce uvádí, že nejde o zdravotní péči; galerie otevřeně uvádí chybějící potvrzená média/práva. Fotografie ani smyšlené záběry přidány nebyly.
+- Kalendář nyní čte editovatelný `prototype/content/events.json` podle schématu. Prohlížeč zobrazí jen validně strukturované publikované události, budoucí odděluje od archivu, drafty/zrušené skryje a detaily povolí jen přes HTTPS. JSON je zatím prázdný; Playwright simuluje future, past, draft, cancelled i nebezpečné HTML/URL případy.
 - Lighthouse lokálně nad `/prototype/`: Performance 95, Accessibility 100, Best Practices 100, SEO 60. SEO audit `is-crawlable` záměrně selhává kvůli `noindex,nofollow` na nedokončeném prototypu. Chyba 404 pro favicon byla opravena data faviconem; browser smoke ověřuje, že nevznikají console/page errors.
 - Produkční Blogger, DNS a hlavní větev nebyly upraveny.
 

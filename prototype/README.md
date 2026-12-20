@@ -4,9 +4,9 @@ Tato složka obsahuje **první funkční statický prototyp** budoucího webu Hl
 
 ## Spuštění a kontrola
 
-Otevřete `prototype/index.html` v prohlížeči nebo spusťte libovolný statický HTTP server z kořene repozitáře; na serveru je stránka dostupná na `/prototype/`.
+Spusťte statický HTTP server z kořene repozitáře (`python3 -m http.server 8765`) a otevřete `/prototype/`. Přímé otevření přes `file://` nezpřístupní JSON katalog akcí.
 
-Návrh používá čisté HTML/CSS, žádný JavaScript, žádné cookies, tracking, externí CSS ani závislosti pro sestavení.
+Web je HTML/CSS s jedním malým lokálním skriptem pro zobrazení editovatelného JSON katalogu akcí. Nevyužívá cookies, tracking, externí CSS ani build systém.
 
 ## Funkce první verze
 
@@ -14,6 +14,7 @@ Návrh používá čisté HTML/CSS, žádný JavaScript, žádné cookies, track
 - Odkazy na konkrétní existující stránky původního Bloggeru; nedochází ke ztrátě ověřeného obsahu.
 - Původní postup přihlášení e-mailem a **záloha až po potvrzení volného místa**.
 - Kalendář výslovně neoznačuje starší akce za budoucí.
+- `content/events.json` je redakční zdroj akcí; schéma je v `content/events.schema.json`. Každá položka vyžaduje `id`, název, ISO 8601 datum včetně časového offsetu, timezone `Europe/Prague` a stav `draft`, `published` nebo `cancelled`. Veřejně se zobrazují pouze publikované položky; budoucí akce jsou chronologicky, minulé v archivu. `detailsUrl` smí být pouze HTTPS. Zatím je seznam prázdný, protože nemáme ověřené termíny.
 - Základy přístupnosti: přeskočení na obsah, logická hierarchie nadpisů, viditelný focus, ovládání klávesnicí, omezení animace, responzivní rozložení.
 - `noindex,nofollow` chrání nehotový prototyp před indexací vyhledávači.
 
@@ -31,8 +32,8 @@ Návrh používá čisté HTML/CSS, žádný JavaScript, žádné cookies, track
 2. Sladit implementaci s Figmou a schválit fotografie, texty a vizuální identitu.
 3. Připravit editovatelný kalendář s ověřenými budoucími termíny a archivem.
 4. Rozhodnout způsob redakční správy — Astro + CMS nebo alternativní WordPress.
-5. Přidat Playwright e2e, test odkazů, kontrast, Lighthouse a SEO.
-6. Vytvořit testovací Vercel projekt až po odsouhlasení způsobu propojení repozitáře. Původní Blogger ponechat nezměněný.
+5. Rozšířit Playwright/axe pokrytí, obsahové testy a SEO po schválení webu; dosavadní smoke a Lighthouse výsledky jsou uvedeny v `docs/CODEX-STATUS.md`.
+6. Vytvořit testovací Vercel projekt až po zpřístupnění Vercel oprávnění. Původní Blogger ponechat nezměněný.
 
 ## Zdroje
 

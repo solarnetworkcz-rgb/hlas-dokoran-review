@@ -23,6 +23,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Check static HTML contract
         run: python scripts/check_prototype.py
+      - name: Validate editable event catalog
+        run: python scripts/check_events.py
       - name: Check page in desktop and mobile Chromium
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /tmp/prototype-http.log 2>&1 &

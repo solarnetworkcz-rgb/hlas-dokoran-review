@@ -35,7 +35,10 @@ def main():
         if href.startswith("#") and href[1:] not in p.ids: errors.append(f"broken anchor: {href}")
     if 'name="robots" content="noindex,nofollow"' not in source: errors.append("prototype must stay noindex")
     if '<link rel="icon" href="data:,">' not in source: errors.append("data favicon missing")
-    if re.search(r"<form\b|<script\b", source, re.I): errors.append("unexpected form or script in static prototype")
+    if re.search(r"<form\b", source, re.I): errors.append("unexpected form in static prototype")
+    scripts = re.findall(r"<script\b[^>]*>\s*</script>", source, re.I)
+    if scripts != ['<script src="events.js" defer></script>']:
+        errors.append("only the local deferred events.js script is allowed")
     if "hlasdokoran@seznam.cz" not in source: errors.append("contact address missing")
     if "náhradou lékařské diagnostiky či léčby" not in source: errors.append("Theta Healing health-care disclaimer missing")
     if "nemáme potvrzené fotografie" not in source: errors.append("gallery rights placeholder missing")
