@@ -9,6 +9,9 @@ with sync_playwright() as p:
     executable = environ.get("CHROMIUM_PATH")
     browser = p.chromium.launch(headless=True, executable_path=executable, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1280, "height": 900})
+    console_errors = []
+    page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+    page.on("pageerror", lambda error: console_errors.append(str(error)))
     response = page.goto(URL, wait_until="domcontentloaded")
     assert response and response.status == 200, "prototype must return HTTP 200"
     assert page.title()
@@ -22,5 +25,6 @@ with sync_playwright() as p:
     assert page.locator(":focus").inner_text() == "Přeskočit na obsah"
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "mobile overflow"
+    assert not console_errors, f"browser console errors: {console_errors}"
     print("PASS: HTTP, document, navigation, keyboard skip link, 1280px and 390px layouts")
     browser.close()

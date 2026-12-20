@@ -34,6 +34,7 @@ def main():
         if href.startswith("/") and not href.startswith(BASE): errors.append(f"root-relative Pages-unsafe URL: {href}")
         if href.startswith("#") and href[1:] not in p.ids: errors.append(f"broken anchor: {href}")
     if 'name="robots" content="noindex,nofollow"' not in source: errors.append("prototype must stay noindex")
+    if '<link rel="icon" href="data:,">' not in source: errors.append("data favicon missing")
     if re.search(r"<form\b|<script\b", source, re.I): errors.append("unexpected form or script in static prototype")
     if "hlasdokoran@seznam.cz" not in source: errors.append("contact address missing")
     if "náhradou lékařské diagnostiky či léčby" not in source: errors.append("Theta Healing health-care disclaimer missing")
