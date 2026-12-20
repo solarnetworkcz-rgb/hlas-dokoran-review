@@ -1,36 +1,37 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Aktualizováno: 20. 12. 2026, 16:59 UTC
+Aktualizováno: 20. 12. 2026, 17:17 UTC
 
 ## Stav projektu
 
 - Repo: solarnetworkcz-rgb/hlas-dokoran-review; větev feat/mon-akirah-public-site-prototype-20261220.
-- Ověřený zdrojový HEAD při této kvalifikaci: b6dcbf5140fc761a06a9bbd30762e8e22aad8148. Větev odpovídala originu a pracovní strom byl před tímto zápisem čistý.
+- Ověřený aplikační commit pro tuto kvalifikaci: 23d52fd32294eba80ec9f04fa01ce8ba1f292853. Je to přesný zdrojový commit s připnutým CSS parser override a regresním testem.
 - Draft PR #3 zůstává otevřený proti main, neproběhlo sloučení.
 - Aplikace je v site/ jako Astro + TypeScript. Původní prezentace v kořeni a Blogger zůstávají nedotčeny.
 - Obsah je zatím ručně editovatelný v Git; externí CMS ani serverová přihláška nejsou součástí tohoto MVP.
 
-## Ověření na HEAD b6dcbf5
+## Ověření na aplikačním commitu 23d52fd
 
 - Node v24.22.3 a npm 11.19.1; npm ci z lockfile: PASS, nainstalováno 270 balíčků, žádná změna tracked souborů.
 - npm run check: PASS, 0 chyb, 0 varování, 0 hints.
-- npm test: PASS, 3/3 testů.
+- npm test: PASS, 4/4 testů včetně testu kompatibility SVGO/CSS selektorů.
 - npm run build: PASS, 9 statických rout.
+- npm audit --omit=optional: PASS, 0 zranitelností; css-what je přesný override 8.1.0.
 - python3 scripts/check_prototype.py: PASS, 24 odkazů a obsahové guardy.
 - python3 scripts/check_events.py: PASS, prázdný aktuální katalog, shoda schématu a 6 validačních fixtures.
 - python3 scripts/playwright_smoke.py: PASS na desktopu i mobilu.
 - python3 scripts/site_smoke.py: PASS pro všech 9 rout, interní odkazy, navigaci, klávesnici, noindex a desktop/mobile bez overflow či chyb konzole.
 - python3 scripts/site_a11y.py: PASS, axe-core WCAG 2.1 A/AA, 9 rout, 0 porušení.
 - git diff --check: PASS před tímto zápisem.
-- GitHub Actions run 50640626955, událost push, workflow Prototype smoke checks: PASS na témže SHA.
+- Přesný post-push GitHub Actions/Vercel výsledek tohoto aplikačního commitu bude zaznamenán do issue #4 po doběhnutí automatických kontrol.
 
 ## Preview a CI
 
 - Vercel projekt hlas-dokoran-preview, chráněný týmovou SSO, bez vlastní domény.
-- Deployment dpl_2ASuKAPyaXmFQCDcz1qRQuj6pm7e je READY; Vercel API potvrzuje feature větev a SHA b6dcbf5140fc761a06a9bbd30762e8e22aad8148.
+- Předchozí deployment dpl_2ASuKAPyaXmFQCDcz1qRQuj6pm7e byl READY pro commit b6dcbf5140fc761a06a9bbd30762e8e22aad8148. Nový deployment po CSS parser opravě se ověří po pushi a zapíše do issue #4.
 - Feature alias: https://hlas-dokoran-preview-git-feat-mon-ak-94e97d-solarnetworkcz-4760.vercel.app
-- V této kvalifikaci nebylo použito dočasné bypass oprávnění k chráněnému preview. Stav READY a exact source SHA byly ověřeny přes Vercel API; live HTTP status nebyl znovu načítán.
-- GitHub Actions je pro tuto feature větev skutečně spuštěn a úspěšný. Starý status CircleCI je ERROR, protože repozitář nemá CircleCI konfiguraci; nejde o běh produktu.
+- U předchozího deploymentu nebylo použito dočasné bypass oprávnění k chráněnému preview. READY a exact source SHA byly ověřeny přes Vercel API; live HTTP status nebyl znovu načítán.
+- Předchozí GitHub Actions run 50653892763 na SHA 4077bc0 byl úspěšný. Výsledek nové post-push kontroly bude doplněn do issue #4. Starý status CircleCI je ERROR, protože repozitář nemá CircleCI konfiguraci; nejde o běh produktu.
 - Vercel automatické deploymenty z main zůstávají zakázány v site/vercel.json. Žádné produkční cílení, doména, DNS ani Blogger nebyly změněny.
 
 ## Obsah a bezpečné hranice
@@ -44,9 +45,9 @@ Aktualizováno: 20. 12. 2026, 16:59 UTC
 
 1. Provozovatelka musí potvrdit texty, kontaktní adresu, nabídky, odkazy a budoucí termíny a poskytnout pouze schválená média.
 2. Dokumentace lokální policy stále popisuje publikaci přes GitHub Pages a GitHub Actions jako nepotřebné, ale feature větev obsahuje skutečný Actions workflow a používá Vercel pro chráněné preview. Tento rozdíl vyžaduje rozhodnutí vlastníka před změnou publikační cesty; v tomto běhu nebyl tiše přepsán.
-3. npm audit --omit=optional hlásí 4 střední nálezy přes css-what, css-select a svgo v závislostech Astro. Automatická oprava navrhuje downgrade Astro na 5.15.9; nebyla použita, protože jde o breaking změnu a kompatibilita nebyla prokázána.
+3. Auditová oprava připíná css-what 8.1.0 a má regresní test SVGO CSS selectorů. Audit na aplikačním commitu hlásí 0 zranitelností. Override překračuje transitive rozsah css-select 6; při aktualizaci Astro/SVGO se musí znovu ověřit testy i audit.
 4. Inventura původních URL je návrhová. Úplná migrace obsahu, schválení 301 mapy, veřejný SEO audit a cílový HTTP smoke jsou až přejímací práce; DNS ani původní web se nesmí měnit.
 
 ## Přejímací stav
 
-MVP je lokálně sestavitelné a kvalifikované na uvedeném SHA. Návrh feature preview je READY. Web není obsahově převzatý ani uvolněný do produkce. PR #3 zůstává draft a SECURITY_HOLD/RELEASE_HOLD zůstávají v platnosti.
+MVP je lokálně sestavitelné a kvalifikované na uvedeném aplikačním SHA. Stav nového feature preview se ověří po automatickém post-push deploymentu. Web není obsahově převzatý ani uvolněný do produkce. PR #3 zůstává draft a SECURITY_HOLD/RELEASE_HOLD zůstávají v platnosti.
