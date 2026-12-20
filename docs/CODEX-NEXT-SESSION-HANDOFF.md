@@ -1,6 +1,6 @@
 # Předání pro další Codex — Mon Akirah / Hlas Dokořán
 
-Stav ověřený 20. 12. 2026, 21:32 UTC. Nejnovější kódová změna rozšiřuje kontroly tří stylů; commit `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) zůstává otevřený jako draft a neproběhl merge.
+Stav ověřený 20. 12. 2026, 21:39 UTC. Nejnovější kódová změna rozšiřuje kontroly tří stylů; commit `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. [PR #3](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/pull/3) zůstává otevřený jako draft a neproběhl merge.
 
 ## Repo a návrh
 
@@ -30,6 +30,7 @@ Stav ověřený 20. 12. 2026, 21:32 UTC. Nejnovější kódová změna rozšiřu
 - Desktopové snímky Editorial a Ateliér a mobilní snímek Ateliéru byly pořízeny a vizuálně zkontrolovány.
 - GitHub Actions push run [50682800295](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682800295) a PR run [50682805197](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682805197) — oba SUCCESS na přesném SHA `4bc3bd6`.
 - Chráněný Vercel preview má deployment `dpl_Fdhk316PH3DXzfifHRCruMJAoeAZ`, stav READY, přesný commit `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`: [preview URL](https://hlas-dokoran-preview-9fkof2xpl-solarnetworkcz-4760.vercel.app/). Přístup zůstává chráněný týmovým SSO.
+- **CI caveat:** GitHub combined status hlásí `CircleCI Pipeline: error` i na základním `main` SHA `b700767`; repo nemá `.circleci/config.yml`. GitHub Actions běhy výše jsou zelené. Detail CircleCI pipeline #44 není z této relace dostupný; vlastník může ověřit nebo odpojit zastaralou integraci.
 
 ## Historické lokální ověření aplikace na `055415c`
 
@@ -62,4 +63,5 @@ V dalším terminálu z kořene repozitáře spusť `python3 scripts/check_proto
 - **Migrace:** inventář obsahuje 63 starých Blogger URL, ale ověření obsahu a finální cíle přesměrování jsou otevřené. Projdi zdrojové stránky a média, připrav návrh URL → nová stránka a označ si nejasné nebo zastaralé stránky; nepřidávej živé redirecty před schválením mapy.
 - **Platforma:** lokální `VYVOJ_POLICY.json` uvádí Pages a vypnuté Actions, zatímco izolovaný náhled je na Vercelu. Vlastník musí určit produkční cíl před jakoukoli změnou publikační cesty.
 - **Přejímka:** po dokončení owner blokátorů aktualizovat Issue #4 a PR #3. Draft nechat otevřený; neprovádět merge, produkční deploy, DNS ani Blogger změnu.
+- **CircleCI:** vyhodnotit externí chybný status; nepřidávat bez důvodu další CI runner, když existující GitHub Actions už spouští všechny kontroly.
 - **Další bezpečné vylepšení:** až budou potvrzené údaje o nabídkách a akcích, doplnit na jejich kartách jednotné praktické informace (délka, místo/online, cena, registrace) a ověřit je s provozovatelkou.

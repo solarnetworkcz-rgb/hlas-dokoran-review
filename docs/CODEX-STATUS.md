@@ -1,6 +1,6 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
-Stav ověřený 20. 12. 2026, 21:32 UTC. Nejnovější kódová změna rozšiřuje browser a přístupnostní kontroly pro tři vizuální styly; je v commitu `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
+Stav ověřený 20. 12. 2026, 21:39 UTC. Nejnovější kódová změna rozšiřuje browser a přístupnostní kontroly pro tři vizuální styly; je v commitu `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
 
 ## Repo, větev a přejímací hranice
 
@@ -32,6 +32,7 @@ Stav ověřený 20. 12. 2026, 21:32 UTC. Nejnovější kódová změna rozšiřu
 - Desktopové snímky Editorial a Ateliér a mobilní snímek Ateliéru byly pořízeny a vizuálně zkontrolovány; mobilní rozvržení se skládá bez horizontálního přetečení.
 - GitHub Actions push run [50682800295](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682800295) a PR run [50682805197](https://github.com/solarnetworkcz-rgb/hlas-dokoran-review/actions/runs/50682805197) — oba SUCCESS na přesném SHA `4bc3bd6`.
 - Vercel preview pro tento SHA je READY: deployment `dpl_Fdhk316PH3DXzfifHRCruMJAoeAZ`, URL `https://hlas-dokoran-preview-9fkof2xpl-solarnetworkcz-4760.vercel.app/`, projekt `hlas-dokoran-preview`. Deployment je chráněný týmovým SSO.
+- GitHub combined status současně hlásí `CircleCI Pipeline: error` pro `4bdd20c`, `4bc3bd6`, `1e007d6` i základní `main` SHA `b700767`; repo neobsahuje `.circleci/config.yml`. GitHub Actions push/PR workflow jsou zelené a Vercel status úspěšný. Detail CircleCI pipeline #44 není z této relace dostupný, takže tento externí status zůstává neprozkoumaný; vlastník může ověřit nebo odpojit zastaralou CircleCI integraci.
 
 ## Historické ověření aplikace na `055415c`
 
@@ -59,6 +60,7 @@ Stav ověřený 20. 12. 2026, 21:32 UTC. Nejnovější kódová změna rozšiřu
 | Oblast | Stav | Další krok |
 | --- | --- | --- |
 | Web, tři styly, responzivita a přístupnostní/browser regresní kontroly | Hotovo pro draft | Zachovat běh kontrol v CI; případné další připomínky řešit proti preview. |
+| Externí CircleCI status | Chybový status je i na base `main`, repo nemá CircleCI config | Vlastník ověří pipeline/integraci; GitHub Actions zůstává aktivní a zelené. |
 | Texty, e-mail, nabídka a externí odkazy | Čeká na provozovatelku | Potvrdit aktuálnost a přesné znění. |
 | Kalendář | Bez potvrzených budoucích akcí | Doplnit pouze ověřené termíny, cenu, místo a registrační pokyny. |
 | Fotografie, obal alba a audio/video | Chybí ověřený souhlas/licence | Dodat vybrané originály a potvrdit oprávnění k jejich zveřejnění. |
