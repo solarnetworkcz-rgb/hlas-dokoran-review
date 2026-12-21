@@ -22,6 +22,19 @@ test('non-array input produces empty groups', () => {
   assert.deepEqual(partitionPublishedEvents(null), { upcoming: [], archive: [] });
 });
 
+test('impossible calendar days are rejected while a real leap day is preserved', () => {
+  const dated = [
+    { id: 'valid-leap-day', title: 'Platný přestupný den', startAt: '2028-02-29T18:00:00+01:00', timezone: 'Europe/Prague', status: 'published' },
+    { id: 'non-leap-february-29', title: 'Neplatný den', startAt: '2099-02-29T18:00:00+01:00', timezone: 'Europe/Prague', status: 'published' },
+    { id: 'february-30', title: 'Neplatný den', startAt: '2028-02-30T18:00:00+01:00', timezone: 'Europe/Prague', status: 'published' },
+    { id: 'april-31', title: 'Neplatný den', startAt: '2028-04-31T18:00:00+02:00', timezone: 'Europe/Prague', status: 'published' },
+  ];
+
+  const { upcoming, archive } = partitionPublishedEvents(dated, Date.parse('2027-01-01T00:00:00Z'));
+  assert.deepEqual(upcoming.map((event) => event.id), ['valid-leap-day']);
+  assert.deepEqual(archive, []);
+});
+
 test('event dates use the Prague time zone and Czech locale', () => {
   const label = formatEventDate('2099-06-01T18:00:00+02:00');
   assert.match(label, /pondělí/);

@@ -11,6 +11,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function hasValidCalendarDay(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T/.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1) return false;
+
+  const monthEnd = new Date(0);
+  monthEnd.setUTCHours(0, 0, 0, 0);
+  monthEnd.setUTCFullYear(year, month, 0);
+  return day <= monthEnd.getUTCDate();
+}
+
 function isPublishedEvent(value: unknown): value is PublicEvent & { status: 'published' } {
   if (!isRecord(value)) return false;
   const date = value.startAt;
@@ -19,6 +34,7 @@ function isPublishedEvent(value: unknown): value is PublicEvent & { status: 'pub
     typeof value.title === 'string' &&
     value.title.trim().length > 0 &&
     typeof date === 'string' &&
+    hasValidCalendarDay(date) &&
     /(?:Z|[+-]\d{2}:\d{2})$/i.test(date) &&
     Number.isFinite(Date.parse(date)) &&
     value.timezone === 'Europe/Prague' &&
