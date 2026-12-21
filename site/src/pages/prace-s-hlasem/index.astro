@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
+import { voiceOfferings, publicEmail } from '../../content/site';
+---
+
+<BaseLayout title="Práce s hlasem" active="/prace-s-hlasem/" description="Individuální práce s hlasem, hlasová dílna Hlas Dokořán a Kruh Znění.">
+  <PageIntro
+    eyebrow="PRÁCE S HLASEM"
+    title="Najděte svou cestu k hlasu"
+    lead="Individuální setkání, hlasová dílna nebo společné znění. Vyberte si podobu, která vás oslovuje."
+  />
+  <section class="section">
+    <div class="wrap">
+      <div class="service-grid">
+        {voiceOfferings.map((offer) => (
+          <article class="service-card">
+            <p class="eyebrow">{offer.label}</p>
+            <h2>{offer.title}</h2>
+            <p>{offer.text}</p>
+            <a class="text-link" href={offer.href}>{offer.linkLabel} <span class="link-arrow" aria-hidden="true"></span></a>
+          </article>
+        ))}
+      </div>
+      <Notice title="Aktuální podmínky">
+        <p>Starší zdrojové stránky obsahují různé ceny, rozvrhy a podmínky. Aktuální termín, cenu i místo si proto potvrďte přímo u pořadatelky.</p>
+      </Notice>
+      <p class="action-row">
+        <a class="button" href={`mailto:${publicEmail}?subject=Dotaz%20k%20pr%C3%A1ci%20s%20hlasem`}>Zeptat se na nabídku</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

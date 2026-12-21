@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
+import { sourceLinks } from '../../content/site';
+---
+
+<BaseLayout title="Theta Healing" active="/theta-healing/" description="Informace o setkáních a kurzech Theta Healing uvedených na původním webu Mon Akirah.">
+  <PageIntro
+    eyebrow="DALŠÍ OBLAST"
+    title="Theta Healing"
+    lead="Na původním webu Mon Akirah jsou informace o individuálních setkáních a kurzech této metody. Aktuální nabídku a podmínky si předem ověřte."
+  />
+  <section class="section">
+    <div class="wrap narrow-content">
+      <h2>Aktuální informace</h2>
+      <p class="lead">Tato stránka nepřebírá starší termíny, ceny ani podrobná tvrzení o účincích. Pro informace o současné nabídce přejděte na původní zdroj nebo napište Mon Akirah.</p>
+      <Notice title="Vymezení služby">
+        <p>Theta Healing zde není prezentován jako zdravotní péče a nenahrazuje lékařskou diagnostiku ani léčbu.</p>
+      </Notice>
+      <div class="action-row">
+        <a class="button" href={sourceLinks.theta}>Informace na původním webu</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

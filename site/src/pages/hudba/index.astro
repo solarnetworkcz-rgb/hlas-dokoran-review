@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
+import { musicPrograms, musicTracks, sourceLinks } from '../../content/site';
+---
+
+<BaseLayout title="Hudba" active="/hudba/" description="Autorské album Volám Světlem a koncertní programy Mon Akirah.">
+  <PageIntro
+    eyebrow="HUDBA A KONCERTY"
+    title="Hudba a koncerty"
+    lead="Autorské album Mon Akirah a koncertní programy, v nichž se hudba potkává se společným hlasem."
+  />
+  <section class="section">
+    <div class="wrap split-layout">
+      <div>
+        <p class="eyebrow">ALBUM · 8 AUTORSKÝCH PÍSNÍ</p>
+        <h2>Volám Světlem</h2>
+        <p class="lead">Album zpěvačky a autorky písní Mon Akirah obsahuje osm skladeb. Ukázky a informace o dostupnosti jsou na původním webu.</p>
+        <details class="tracklist">
+          <summary>Zobrazit názvy písní</summary>
+          <ol class="track-list">
+            {musicTracks.map((track) => <li>{track}</li>)}
+          </ol>
+        </details>
+        <a class="button" href={sourceLinks.music}>Album, ukázky a dostupnost</a>
+      </div>
+      <Notice title="Hudba bez zástupných přehrávačů">
+        <p>Na tomto náhledu nepoužíváme nahrávky ani obal alba bez potvrzených práv. O ukázkách a dostupnosti informuje původní stránka.</p>
+      </Notice>
+    </div>
+  </section>
+  <section class="section section-rose" aria-labelledby="programs-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <p class="eyebrow">ŽIVÁ HUDBA</p>
+        <h2 id="programs-title">Koncertní programy</h2>
+        <p class="lead">Přehled programů vychází z veřejných stránek. Aktuální vystoupení a možnosti spolupráce si ověřte přímo u pořadatelky.</p>
+      </div>
+      <div class="program-grid">
+        {musicPrograms.map((program) => (
+          <article class="program-card">
+            <p class="eyebrow">PROGRAM</p>
+            <h3>{program.title}</h3>
+            <p>{program.text}</p>
+            <a class="text-link" href={program.href}>{program.linkLabel} <span class="link-arrow" aria-hidden="true"></span></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

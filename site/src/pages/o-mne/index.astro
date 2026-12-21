@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { sourceLinks } from '../../content/site';
+---
+
+<BaseLayout title="O mně" active="/o-mne/" description="Mon Akirah je zpěvačka a autorka písní, která se věnuje hlasu, hudbě a společným setkáním.">
+  <PageIntro
+    eyebrow="O MNĚ"
+    title="Mon Akirah"
+    lead="Zpěvačka, autorka písní a průvodkyně setkáními, v nichž má hlas hlavní roli."
+  />
+  <section class="section">
+    <div class="wrap about-layout">
+      <div>
+        <p class="eyebrow">HLAS · HUDBA · SETKÁVÁNÍ</p>
+        <h2>Cesta hlasem</h2>
+        <p class="lead">Mon Akirah se věnuje individuální práci s hlasem, vede skupinové dílny a tvoří autorské písně. V koncertním programu Hlasem Do Kořenů zve publikum ke společnému zpěvu; vystupuje také v duu Le´HarMonja.</p>
+        <p>Na tomto webu najdete přehled její tvorby, hlasových setkání a veřejných akcí. Podrobnější životopis a rozhovory jsou dostupné na původním webu.</p>
+      </div>
+      <aside class="about-card" aria-label="Tvorba Mon Akirah">
+        <p class="about-card__label">Tvorba a setkání</p>
+        <h2>Osobní hlas.<br />Společné znění.</h2>
+        <p>Individuální práce s hlasem, skupinové dílny, autorské písně a koncerty.</p>
+      </aside>
+    </div>
+    <div class="wrap about-links">
+      <a class="text-link" href={sourceLinks.biography}>Přečíst původní životopis <span class="link-arrow" aria-hidden="true"></span></a>
+      <a class="text-link" href={sourceLinks.home}>Původní web Hlas Dokořán <span class="link-arrow" aria-hidden="true"></span></a>
+    </div>
+  </section>
+</BaseLayout>

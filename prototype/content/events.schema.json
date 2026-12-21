@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hlas Dokořán events",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "title", "startAt", "timezone", "status"],
+    "properties": {
+      "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+      "title": {"type": "string", "minLength": 1},
+      "startAt": {"type": "string", "format": "date-time"},
+      "timezone": {"const": "Europe/Prague"},
+      "status": {"enum": ["draft", "published", "cancelled"]},
+      "place": {"type": "string", "minLength": 1},
+      "detailsUrl": {"type": "string", "format": "uri", "pattern": "^https://"}
+    }
+  }
+}

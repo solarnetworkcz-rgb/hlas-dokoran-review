@@ -1,0 +1,20 @@
+---
+interface Props {
+  className?: string;
+}
+
+const { className = '' } = Astro.props;
+---
+
+<svg
+  class:list={['voice-mark', className]}
+  viewBox="0 0 360 360"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle class="voice-mark__field" cx="180" cy="180" r="158" />
+  <path class="voice-mark__line voice-mark__line--outer" d="M34 180c36-95 72-95 108 0s72 95 108 0 48-76 76-26" />
+  <path class="voice-mark__line voice-mark__line--middle" d="M46 180c29-70 58-70 87 0s58 70 87 0 42-56 67-20" />
+  <path class="voice-mark__line voice-mark__line--inner" d="M61 180c23-47 46-47 69 0s46 47 69 0 34-36 54-13" />
+  <circle class="voice-mark__point" cx="180" cy="180" r="5" />
+</svg>

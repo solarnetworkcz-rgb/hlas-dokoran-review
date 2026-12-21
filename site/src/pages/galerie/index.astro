@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import VoiceMark from '../../components/VoiceMark.astro';
+import { sourceLinks } from '../../content/site';
+---
+
+<BaseLayout title="Galerie" active="/galerie/" description="Fotografie a záznamy Mon Akirah budou doplněny po potvrzení práv a souhlasů.">
+  <PageIntro
+    eyebrow="FOTOGRAFIE A ZÁZNAMY"
+    title="Galerie"
+    lead="Prostor pro fotografie a záznamy z tvorby a setkání Mon Akirah."
+  />
+  <section class="section">
+    <div class="wrap narrow-content">
+      <div class="gallery-empty">
+        <div class="gallery-illustration"><VoiceMark /></div>
+        <div>
+          <p class="eyebrow">PŘIPRAVUJEME</p>
+          <h2>Necháváme prostor skutečným snímkům.</h2>
+          <p>Galerii doplníme po ověření původu fotografií, licencí a souhlasů zachycených osob. Do té doby nepoužíváme ilustrační fotografie vydávané za skutečné události.</p>
+          <a class="text-link" href={sourceLinks.gallery}>Otevřít původní galerii <span class="link-arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
