@@ -94,5 +94,30 @@ class MediaRestoreTests(unittest.TestCase):
         self.assertEqual(result["unavailable"], 1)
 
 
+    def test_duplicate_digest_tries_second_source_after_first_fails(self):
+        first = dict(self.record, identity="first", url="https://blogger.googleusercontent.com/broken.png")
+        second = dict(self.record, identity="second", url="https://blogger.googleusercontent.com/good.png")
+        class AlternateOpener:
+            def open(self, request, timeout):
+                if request.full_url.endswith("/broken.png"):
+                    raise OSError("transient source failure")
+                return Response(self_data)
+        self_data = self.data
+        with patch.object(m.urllib.request, "build_opener", return_value=AlternateOpener()):
+            result = m.restore([first, second], self.dest)
+        self.assertEqual(result["downloaded"], 1)
+        self.assertEqual((self.dest / self.record["file"]).read_bytes(), self.data)
+
+    def test_dry_run_does_not_skip_existing_hash_check(self):
+        target = self.dest / self.record["file"]
+        target.parent.mkdir()
+        target.write_bytes(b"corrupted")
+        with patch.object(m.urllib.request, "build_opener", return_value=FakeOpener(self.data)) as mocked:
+            result = m.restore([self.record], self.dest, dry_run=True)
+        self.assertEqual(result["verified"], 0)
+        self.assertEqual(target.read_bytes(), b"corrupted")
+        mocked.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
