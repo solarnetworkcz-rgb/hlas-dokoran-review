@@ -109,3 +109,21 @@ def restore(records: list, dest: Path, *, dry_run: bool = False) -> dict:
             result["downloaded"] += 1
         except Exception as exc:
             result["failed"].append({"identity": record.get("identity", "?"), "reason": str(exc)[:180]})
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", type=Path, default=Path("docs/audit/media-asset-manifest.json.gz.base64"))
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    records = load_manifest(args.manifest)
+    result = restore(records, args.output, dry_run=args.dry_run)
+    print(json.dumps(result, ensure_ascii=False))
+    if result["failed"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
