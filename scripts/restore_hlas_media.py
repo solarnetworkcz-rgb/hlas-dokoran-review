@@ -70,6 +70,14 @@ def check_url(url: str) -> None:
         raise ValueError("URL credentials or port not allowed")
 
 
+def reject_symlink_components(path: Path) -> None:
+    """Reject symlinks in existing output path components."""
+    path = path.absolute()
+    for component in (path, *path.parents):
+        if component.is_symlink():
+            raise ValueError("symlinked output path is not allowed")
+
+
 def restore(records: list, dest: Path, *, dry_run: bool = False) -> dict:
     opener = urllib.request.build_opener(RestrictedRedirect())
     result = {"verified": 0, "downloaded": 0, "failed": [], "unavailable": 0}
@@ -84,6 +92,7 @@ def restore(records: list, dest: Path, *, dry_run: bool = False) -> dict:
                 continue
             seen.add(digest)
             target = dest / filename
+            reject_symlink_components(target)
             if target.is_file() and target.stat().st_size == size and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
                 result["verified"] += 1
                 continue
