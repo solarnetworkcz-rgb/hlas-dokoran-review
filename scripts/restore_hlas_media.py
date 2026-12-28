@@ -90,13 +90,15 @@ def restore(records: list, dest: Path, *, dry_run: bool = False) -> dict:
             digest, filename, size = validate_record(record)
             if digest in seen:
                 continue
-            seen.add(digest)
             target = dest / filename
             reject_symlink_components(target)
             if target.is_file() and target.stat().st_size == size and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
                 result["verified"] += 1
+                seen.add(digest)
+                result["failed"] = [failure for failure in result["failed"] if failure.get("sha256") != digest]
                 continue
             if dry_run:
+                seen.add(digest)
                 continue
             url = record["url"]
             check_url(url)
@@ -116,8 +118,10 @@ def restore(records: list, dest: Path, *, dry_run: bool = False) -> dict:
             finally:
                 temporary.unlink(missing_ok=True)
             result["downloaded"] += 1
+            seen.add(digest)
+            result["failed"] = [failure for failure in result["failed"] if failure.get("sha256") != digest]
         except Exception as exc:
-            result["failed"].append({"identity": record.get("identity", "?"), "reason": str(exc)[:180]})
+            result["failed"].append({"identity": record.get("identity", "?"), "sha256": record.get("sha256", ""), "reason": str(exc)[:180]})
     return result
 
 
