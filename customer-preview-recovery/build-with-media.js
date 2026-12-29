@@ -36,9 +36,9 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  script=script.replace("'<figure><a href=\"'+esc(u)+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(u)+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>'","mediaMap[u]?'<figure><a href=\"'+esc(mediaMap[u])+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(mediaMap[u])+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>':''");
  script=script.replace("fetch('/content.json').then(r=>","Promise.all([fetch('/content.json'),fetch('/media-map.json').then(r=>r.json())]).then(([r,map])=>{mediaMap=map;return r}).then(r=>");
  // Fix axe-core WCAG AA findings: small muted labels were below 4.5:1 contrast.
- const contrastFix='\\n.eyebrow{color:#75552f}.tile span{color:#6e5c46}footer{color:#5d5a50}\\n';
+ const contrastFix='\n.eyebrow{color:#75552f}.tile span{color:#6e5c46}footer{color:#5d5a50}\n';
  // Historical image titles may be empty; ensure every gallery image link has an accessible name.
- script=script.replace("alt=\\\"'+esc(t)+'\\\"","alt=\\\"'+esc(t||'Archivní fotografie')+'\\\"");
+ script=script.replace("esc(t)+'\\\" loading","esc(t||'Archivní fotografie')+'\\\" loading");
  fs.writeFileSync('dist/index.html',html);fs.writeFileSync('dist/style.css',Buffer.concat([css,Buffer.from(contrastFix)]));fs.writeFileSync('dist/app.js',script);fs.writeFileSync('dist/content.json',content);fs.writeFileSync('dist/media-map.json',JSON.stringify(mapping));fs.writeFileSync('dist/robots.txt','User-agent: *\\nDisallow: /\\n');
  fs.writeFileSync('dist/manifest.json',JSON.stringify({records:63,sourceSha256:PIN,uniqueMedia:groups.size,downloadedMedia:available.size,failedMedia:failed.length,failedHashes:failed,rewrittenUrls:Object.keys(mapping).length}));
  console.log('BUILD_COMPLETE',JSON.stringify({records:63,media:available.size,missing:failed.length,urls:Object.keys(mapping).length}));
