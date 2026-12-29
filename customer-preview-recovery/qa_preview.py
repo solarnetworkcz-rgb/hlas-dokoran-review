@@ -35,6 +35,11 @@ def main():
     assert len({x["url"] for x in content["records"]}) == 63
     assert manifest["records"] == 63 and manifest["inlineReferences"] == 2
     assert manifest["inlineMedia"] == 1
+    assert manifest["inferredLinks"] == 4, "Expected four SHA-backed historical link variants"
+    with urlopen(base + "/media-map.json", timeout=30) as response:
+        media_map = json.load(response)
+    assert len(media_map) == 240
+    assert all(value.startswith("/assets/") for value in media_map.values())
     with urlopen(base + "/assets/" + INLINE_SHA + ".jpg", timeout=30) as response:
         assert hashlib.sha256(response.read()).hexdigest() == INLINE_SHA
 
