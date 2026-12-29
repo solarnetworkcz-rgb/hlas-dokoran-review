@@ -63,6 +63,8 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  const patch='for(const img of [...doc.body.querySelectorAll("img")]){if(!img.getAttribute("src")){img.remove();continue}if(!img.hasAttribute("alt")||!img.getAttribute("alt").trim())img.setAttribute("alt","Fotografie z původního článku")}for(const link of doc.body.querySelectorAll("a")){const original=link.getAttribute("href");if(original&&mediaMap[original])link.setAttribute("href",mediaMap[original]);if(!link.hasAttribute("href")){if(!link.textContent.trim())link.remove();continue}if(!link.textContent.trim()&&!link.getAttribute("aria-label"))link.setAttribute("aria-label",link.querySelector("img")?.getAttribute("alt")||"Otevřít odkaz z archivu")};';
  if(!script.includes('return doc.body.innerHTML'))throw Error('missing sanitizer anchor');
  script=script.replace('return doc.body.innerHTML',patch+'return doc.body.innerHTML');
+ // Preserve the original untitled record while giving its navigation a clear label.
+ script=script.replaceAll('esc(e.title)',"esc(e.title||'Archivní záznam bez původního názvu')");
  // Fix axe-core WCAG AA findings: small muted labels were below 4.5:1 contrast.
  const contrastFix='\n.eyebrow{color:#75552f}.tile span{color:#6e5c46}footer{color:#5d5a50}\n';
  // Historical image titles may be empty; ensure every gallery image link has an accessible name.
