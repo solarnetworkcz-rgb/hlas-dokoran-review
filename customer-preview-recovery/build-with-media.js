@@ -5,7 +5,7 @@ const PIN='93d376a8ac6a5357e4ab12557962d3a52953c0c77d7ad0d582a49f26fd1c6360';
 const MEDIA_PIN='161bc147820da3a4f40adffaf56dc4c8b1a9c29679758e4d6975e2287531e1b8';
 const SNAP='https://hlas-dokoran-zakaznicky-navrh-izpuq5mel-solarnetworkcz-4760.vercel.app';
 const REPO='https://raw.githubusercontent.com/solarnetworkcz-rgb/hlas-dokoran-review/7ab161c22327dcd677e28b9e6475048755d1679a/';
-const HOSTS=new Set(['blogger.googleusercontent.com','static.xx.fbcdn.net','email.seznam.cz','magazin.maitrea.cz','raw.githubusercontent.com','hlas-dokoran-zakaznicky-navrh-izpuq5mel-solarnetworkcz-4760.vercel.app']);
+const HOSTS=new Set(['blogger.googleusercontent.com','static.xx.fbcdn.net','email.seznam.cz','magazin.maitrea.cz','raw.githubusercontent.com','hlas-dokoran-zakaznicky-navrh-izpuq5mel-solarnetworkcz-4760.vercel.app','hlas-dokoran-zakaznicky-navrh-kt2xsvqqb-solarnetworkcz-4760.vercel.app']);
 async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const u=new URL(url);if(u.protocol!=='https:'||!HOSTS.has(u.hostname))throw Error('source not allowed');const r=await fetch(url,{signal:c.signal});if(!r.ok||!HOSTS.has(new URL(r.url).hostname))throw Error('source unavailable or unsafe redirect');return Buffer.from(await r.arrayBuffer())}finally{clearTimeout(t)}}
 (async()=>{
  fs.mkdirSync('dist/assets',{recursive:true});
@@ -22,6 +22,9 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  const available=new Set(),failed=[];const queue=[...groups];
  async function worker(){while(queue.length){const [hash,alternates]=queue.shift();let ok=false;
   for(const r of alternates){try{const u=new URL(r.url);if(!['blogger.googleusercontent.com','static.xx.fbcdn.net','email.seznam.cz','magazin.maitrea.cz'].includes(u.hostname))throw Error('invalid image host');const data=await get(r.url);if(data.length!==r.bytes||sha(data)!==hash)throw Error('image hash mismatch');fs.writeFileSync('dist/'+r.file,data);available.add(hash);ok=true;break}catch(e){}}
+  // Independent immutable Vercel deployment contains 128 previously SHA-verified assets.
+  // Use only as a hash-checked fallback when original remote images change or disappear.
+  if(!ok){const r=alternates[0];try{const d=await get('https://hlas-dokoran-zakaznicky-navrh-kt2xsvqqb-solarnetworkcz-4760.vercel.app/'+r.file);if(d.length!==r.bytes||sha(d)!==hash)throw Error('fallback hash mismatch');fs.writeFileSync('dist/'+r.file,d);available.add(hash);ok=true}catch(e){}}
   if(!ok)failed.push(hash)
  }}
  await Promise.all(Array.from({length:10},worker));
