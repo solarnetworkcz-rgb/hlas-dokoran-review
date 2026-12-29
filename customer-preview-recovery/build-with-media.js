@@ -43,6 +43,16 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  })}
  if(inlineReferences!==2)throw Error('unexpected inline image count: '+inlineReferences);
  const mapping={};for(const r of records){if(r.status!=='OK'||!available.has(r.sha256))continue;for(const url of [...(r.src||[]),...(r.full||[])])mapping[url]='/'+r.file}
+ // Resolve legacy full-size Blogger anchor variants only when their normalized
+ // image identity has exactly one already SHA-verified local asset.
+ const canonical=(url)=>{try{const u=new URL(url);if(u.hostname!=='blogger.googleusercontent.com')return null;
+  if(u.pathname.startsWith('/img/a/'))return u.origin+u.pathname.replace(/=[^/]+$/,'');
+  if(u.pathname.startsWith('/img/b/'))return u.origin+u.pathname.replace(/\\/(s[0-9]+|w[0-9]+-h[0-9]+)\\//,'/SIZE/');
+ }catch(e){}return null};
+ const identities=new Map();for(const [url,local] of Object.entries(mapping)){const id=canonical(url);if(!id)continue;const values=identities.get(id)||new Set();values.add(local);identities.set(id,values)}
+ let inferredLinks=0;for(const row of archive.records){for(const match of row.html.matchAll(/<a\\b[^>]*\\bhref=["'](https:\\/\\/blogger\\.googleusercontent\\.com\\/[^"']+)["']/gi)){
+  const url=match[1].replace(/&amp;/g,'&');if(mapping[url])continue;const candidates=identities.get(canonical(url));if(candidates&&candidates.size===1){mapping[url]=[...candidates][0];inferredLinks++}
+ }}
  let script='let mediaMap={};'+app.toString('utf8');
  script=script.replace("if(el.tagName==='IMG'){el.setAttribute('loading','lazy');","if(el.tagName==='IMG'){const original=el.getAttribute('src');if(original&&mediaMap[original])el.setAttribute('src',mediaMap[original]);else if(original&&new URL(original,location.href).origin===location.origin&&new URL(original,location.href).pathname.startsWith('/assets/'))el.setAttribute('src',new URL(original,location.href).pathname);else if(original)el.removeAttribute('src');el.setAttribute('loading','lazy');");
  script=script.replace("'<figure><a href=\"'+esc(u)+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(u)+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>'","mediaMap[u]?'<figure><a href=\"'+esc(mediaMap[u])+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(mediaMap[u])+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>':''");
@@ -58,6 +68,6 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  // Historical image titles may be empty; ensure every gallery image link has an accessible name.
  script=script.replace("esc(t)","esc(t||'Archivní fotografie')");
  fs.writeFileSync('dist/index.html',html);fs.writeFileSync('dist/style.css',Buffer.concat([css,Buffer.from(contrastFix)]));fs.writeFileSync('dist/app.js',script);fs.writeFileSync('dist/content.json',JSON.stringify(archive));fs.writeFileSync('dist/content-original.json',content);fs.writeFileSync('dist/media-map.json',JSON.stringify(mapping));fs.writeFileSync('dist/robots.txt','User-agent: *\\nDisallow: /\\n');
- fs.writeFileSync('dist/manifest.json',JSON.stringify({records:63,sourceSha256:PIN,uniqueMedia:groups.size,downloadedMedia:available.size,inlineMedia:1,inlineReferences,failedMedia:failed.length,failedHashes:failed,rewrittenUrls:Object.keys(mapping).length}));
+ fs.writeFileSync('dist/manifest.json',JSON.stringify({records:63,sourceSha256:PIN,uniqueMedia:groups.size,downloadedMedia:available.size,inlineMedia:1,inlineReferences,failedMedia:failed.length,failedHashes:failed,rewrittenUrls:Object.keys(mapping).length,inferredLinks}));
  console.log('BUILD_COMPLETE',JSON.stringify({records:63,media:available.size,missing:failed.length,urls:Object.keys(mapping).length}));
 })().catch(e=>{console.error(e);process.exit(1)});
