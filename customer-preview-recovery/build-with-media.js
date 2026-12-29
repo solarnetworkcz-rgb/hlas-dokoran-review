@@ -35,7 +35,7 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  // published derivative; preserve the pinned source snapshot separately.
  const inlinePin='eb52da28877b8d89d07388a2b83856ba94114f8b223ef8422651ef329ae397eb';
  const inlinePath='/assets/'+inlinePin+'.jpg';
- const inlinePattern=/data:image\\/jpeg;base64,([A-Za-z0-9+/=]+)/g;
+ const inlinePattern=new RegExp('data:image/jpeg;base64,([A-Za-z0-9+/=]+)','g');
  let inlineReferences=0;
  for(const row of archive.records){row.html=row.html.replace(inlinePattern,(original,encoded)=>{
   const data=Buffer.from(encoded,'base64');if(sha(data)!==inlinePin||data.length!==182735)throw Error('inline media SHA256/length mismatch');
