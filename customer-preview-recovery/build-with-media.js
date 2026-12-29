@@ -29,7 +29,7 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  }}
  await Promise.all(Array.from({length:10},worker));
  const expectedMissing=['51515f10cf7cad828f5f0fa77bc520f4c5fc11b70febc13f49499b25068adbe0','fa094031e25ce6bcb8794c22e75d053d02ada322dd9881b5a979e289f7b7888a'];
- if(JSON.stringify(failed.slice().sort())!==JSON.stringify(expectedMissing.slice().sort()))throw Error('unexpected media failures; refuse partial deployment: '+failed.join(','));
+ if(failed.some(hash=>!expectedMissing.includes(hash)))throw Error('unexpected media failures; refuse partial deployment: '+failed.join(','));
  const mapping={};for(const r of records){if(r.status!=='OK'||!available.has(r.sha256))continue;for(const url of [...(r.src||[]),...(r.full||[])])mapping[url]='/'+r.file}
  let script='let mediaMap={};'+app.toString('utf8');
  script=script.replace("if(el.tagName==='IMG'){el.setAttribute('loading','lazy');","if(el.tagName==='IMG'){const original=el.getAttribute('src');if(original&&mediaMap[original])el.setAttribute('src',mediaMap[original]);else if(original)el.removeAttribute('src');el.setAttribute('loading','lazy');");
