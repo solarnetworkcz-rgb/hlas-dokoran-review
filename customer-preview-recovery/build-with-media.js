@@ -1,0 +1,36 @@
+/* G3 recovered self-hosted media build. Vercel: node build-with-media.js; output dist/. */
+const fs=require('node:fs'),crypto=require('node:crypto'),zlib=require('node:zlib');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const PIN='93d376a8ac6a5357e4ab12557962d3a52953c0c77d7ad0d582a49f26fd1c6360';
+const MEDIA_PIN='161bc147820da3a4f40adffaf56dc4c8b1a9c29679758e4d6975e2287531e1b8';
+const SNAP='https://hlas-dokoran-zakaznicky-navrh-izpuq5mel-solarnetworkcz-4760.vercel.app';
+const REPO='https://raw.githubusercontent.com/solarnetworkcz-rgb/hlas-dokoran-review/7ab161c22327dcd677e28b9e6475048755d1679a/';
+const HOSTS=new Set(['blogger.googleusercontent.com','static.xx.fbcdn.net','email.seznam.cz','magazin.maitrea.cz','raw.githubusercontent.com','hlas-dokoran-zakaznicky-navrh-izpuq5mel-solarnetworkcz-4760.vercel.app']);
+async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const u=new URL(url);if(u.protocol!=='https:'||!HOSTS.has(u.hostname))throw Error('source not allowed');const r=await fetch(url,{signal:c.signal});if(!r.ok||!HOSTS.has(new URL(r.url).hostname))throw Error('source unavailable or unsafe redirect');return Buffer.from(await r.arrayBuffer())}finally{clearTimeout(t)}}
+(async()=>{
+ fs.mkdirSync('dist/assets',{recursive:true});
+ const [content,sourceManifest,encoded,html,css,app]=await Promise.all([
+  get(SNAP+'/content.json'),get(SNAP+'/manifest.json'),get(REPO+'docs/audit/media-asset-manifest.json.gz.base64'),
+  get(REPO+'customer-preview-recovery/index.html'),get(REPO+'customer-preview-recovery/style.css'),get(REPO+'customer-preview-recovery/app.js')
+ ]);
+ if(content.length!==3296021||sha(content)!==PIN||JSON.parse(sourceManifest).records!==63)throw Error('content integrity failed');
+ const archive=JSON.parse(content);if(archive.records.length!==63||new Set(archive.records.map(x=>x.url)).size!==63)throw Error('archive parity failed');
+ const raw=zlib.gunzipSync(Buffer.from(encoded.toString('utf8').trim(),'base64'));
+ if(sha(raw)!==MEDIA_PIN)throw Error('media manifest integrity failed');
+ const records=JSON.parse(raw).records,groups=new Map();
+ for(const r of records){if(r.status!=='OK')continue;const group=groups.get(r.sha256)||[];group.push(r);groups.set(r.sha256,group)}
+ const available=new Set(),failed=[];const queue=[...groups];
+ async function worker(){while(queue.length){const [hash,alternates]=queue.shift();let ok=false;
+  for(const r of alternates){try{const u=new URL(r.url);if(!['blogger.googleusercontent.com','static.xx.fbcdn.net','email.seznam.cz','magazin.maitrea.cz'].includes(u.hostname))throw Error('invalid image host');const data=await get(r.url);if(data.length!==r.bytes||sha(data)!==hash)throw Error('image hash mismatch');fs.writeFileSync('dist/'+r.file,data);available.add(hash);ok=true;break}catch(e){}}
+  if(!ok)failed.push(hash)
+ }}
+ await Promise.all(Array.from({length:10},worker));
+ const mapping={};for(const r of records){if(r.status!=='OK'||!available.has(r.sha256))continue;for(const url of [...(r.src||[]),...(r.full||[])])mapping[url]='/'+r.file}
+ let script='let mediaMap={};'+app.toString('utf8');
+ script=script.replace("if(el.tagName==='IMG'){el.setAttribute('loading','lazy');","if(el.tagName==='IMG'){const original=el.getAttribute('src');if(original&&mediaMap[original])el.setAttribute('src',mediaMap[original]);else if(original)el.removeAttribute('src');el.setAttribute('loading','lazy');");
+ script=script.replace("'<figure><a href=\"'+esc(u)+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(u)+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>'","mediaMap[u]?'<figure><a href=\"'+esc(mediaMap[u])+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(mediaMap[u])+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>':''");
+ script=script.replace("fetch('/content.json').then(r=>","Promise.all([fetch('/content.json'),fetch('/media-map.json').then(r=>r.json())]).then(([r,map])=>{mediaMap=map;return r}).then(r=>");
+ fs.writeFileSync('dist/index.html',html);fs.writeFileSync('dist/style.css',css);fs.writeFileSync('dist/app.js',script);fs.writeFileSync('dist/content.json',content);fs.writeFileSync('dist/media-map.json',JSON.stringify(mapping));fs.writeFileSync('dist/robots.txt','User-agent: *\\nDisallow: /\\n');
+ fs.writeFileSync('dist/manifest.json',JSON.stringify({records:63,sourceSha256:PIN,uniqueMedia:groups.size,downloadedMedia:available.size,failedMedia:failed.length,failedHashes:failed,rewrittenUrls:Object.keys(mapping).length}));
+ console.log('BUILD_COMPLETE',JSON.stringify({records:63,media:available.size,missing:failed.length,urls:Object.keys(mapping).length}));
+})().catch(e=>{console.error(e);process.exit(1)});
