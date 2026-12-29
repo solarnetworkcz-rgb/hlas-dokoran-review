@@ -50,8 +50,8 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
   if(u.pathname.startsWith('/img/b/'))return u.origin+u.pathname.replace(new RegExp('/(s[0-9]+|w[0-9]+-h[0-9]+)/'),'/SIZE/');
  }catch(e){}return null};
  const identities=new Map();for(const [url,local] of Object.entries(mapping)){const id=canonical(url);if(!id)continue;const values=identities.get(id)||new Set();values.add(local);identities.set(id,values)}
- let inferredLinks=0;for(const row of archive.records){for(const match of row.html.matchAll(new RegExp('<a\\\\b[^>]*\\\\bhref=[\\"\\\'](https:\\\\/\\\\/blogger\\\\.googleusercontent\\\\.com\\\\/[^\\"\\\']+)[\\"\\\']','gi'))){
-  const url=match[1].replace(/&amp;/g,'&');if(mapping[url])continue;const candidates=identities.get(canonical(url));if(candidates&&candidates.size===1){mapping[url]=[...candidates][0];inferredLinks++}
+ let inferredLinks=0;for(const row of archive.records){for(const match of row.html.matchAll(/href="(https:[^"]+)"/g)){
+  const url=match[1].replace(/&amp;/g,'&');if(!url.startsWith('https://blogger.googleusercontent.com/')||mapping[url])continue;const candidates=identities.get(canonical(url));if(candidates&&candidates.size===1){mapping[url]=[...candidates][0];inferredLinks++}
  }}
  let script='let mediaMap={};'+app.toString('utf8');
  script=script.replace("if(el.tagName==='IMG'){el.setAttribute('loading','lazy');","if(el.tagName==='IMG'){const original=el.getAttribute('src');if(original&&mediaMap[original])el.setAttribute('src',mediaMap[original]);else if(original&&new URL(original,location.href).origin===location.origin&&new URL(original,location.href).pathname.startsWith('/assets/'))el.setAttribute('src',new URL(original,location.href).pathname);else if(original)el.removeAttribute('src');el.setAttribute('loading','lazy');");
