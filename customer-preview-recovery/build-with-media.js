@@ -35,6 +35,12 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  script=script.replace("if(el.tagName==='IMG'){el.setAttribute('loading','lazy');","if(el.tagName==='IMG'){const original=el.getAttribute('src');if(original&&mediaMap[original])el.setAttribute('src',mediaMap[original]);else if(original)el.removeAttribute('src');el.setAttribute('loading','lazy');");
  script=script.replace("'<figure><a href=\"'+esc(u)+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(u)+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>'","mediaMap[u]?'<figure><a href=\"'+esc(mediaMap[u])+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(mediaMap[u])+'\" alt=\"'+esc(t)+'\" loading=\"lazy\"></a></figure>':''");
  script=script.replace("fetch('/content.json').then(r=>","Promise.all([fetch('/content.json'),fetch('/media-map.json').then(r=>r.json())]).then(([r,map])=>{mediaMap=map;return r}).then(r=>");
+ // Normalize inherited archive markup after sanitization. Missing source images are omitted,
+ // all retained images and image-only links receive accessible names, and pinned image links
+ // resolve to the self-hosted copy rather than the mutable original host.
+ const patch='for(const img of [...doc.body.querySelectorAll("img")]){if(!img.getAttribute("src")){img.remove();continue}if(!img.hasAttribute("alt")||!img.getAttribute("alt").trim())img.setAttribute("alt","Fotografie z původního článku")}for(const link of doc.body.querySelectorAll("a")){const original=link.getAttribute("href");if(original&&mediaMap[original])link.setAttribute("href",mediaMap[original]);if(!link.textContent.trim()&&!link.getAttribute("aria-label"))link.setAttribute("aria-label",link.querySelector("img")?.getAttribute("alt")||"Otevřít odkaz z archivu")};';
+ if(!script.includes('return doc.body.innerHTML'))throw Error('missing sanitizer anchor');
+ script=script.replace('return doc.body.innerHTML',patch+'return doc.body.innerHTML');
  // Fix axe-core WCAG AA findings: small muted labels were below 4.5:1 contrast.
  const contrastFix='\n.eyebrow{color:#75552f}.tile span{color:#6e5c46}footer{color:#5d5a50}\n';
  // Historical image titles may be empty; ensure every gallery image link has an accessible name.
