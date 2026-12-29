@@ -30,6 +30,18 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  await Promise.all(Array.from({length:10},worker));
  const expectedMissing=['51515f10cf7cad828f5f0fa77bc520f4c5fc11b70febc13f49499b25068adbe0','fa094031e25ce6bcb8794c22e75d053d02ada322dd9881b5a979e289f7b7888a'];
  if(failed.some(hash=>!expectedMissing.includes(hash)))throw Error('unexpected media failures; refuse partial deployment: '+failed.join(','));
+ // The original archive includes one JPEG embedded as a data: URI on two pages.
+ // Extract it by exact SHA-256, store once as a static asset, and rewrite only the
+ // published derivative; preserve the pinned source snapshot separately.
+ const inlinePin='eb52da28877b8d89d07388a2b83856ba94114f8b223ef8422651ef329ae397eb';
+ const inlinePath='/assets/'+inlinePin+'.jpg';
+ const inlinePattern=/data:image\\/jpeg;base64,([A-Za-z0-9+/=]+)/g;
+ let inlineReferences=0;
+ for(const row of archive.records){row.html=row.html.replace(inlinePattern,(original,encoded)=>{
+  const data=Buffer.from(encoded,'base64');if(sha(data)!==inlinePin||data.length!==182735)throw Error('inline media SHA256/length mismatch');
+  fs.writeFileSync('dist'+inlinePath,data);inlineReferences++;return inlinePath;
+ })}
+ if(inlineReferences!==2)throw Error('unexpected inline image count: '+inlineReferences);
  const mapping={};for(const r of records){if(r.status!=='OK'||!available.has(r.sha256))continue;for(const url of [...(r.src||[]),...(r.full||[])])mapping[url]='/'+r.file}
  let script='let mediaMap={};'+app.toString('utf8');
  script=script.replace("if(el.tagName==='IMG'){el.setAttribute('loading','lazy');","if(el.tagName==='IMG'){const original=el.getAttribute('src');if(original&&mediaMap[original])el.setAttribute('src',mediaMap[original]);else if(original)el.removeAttribute('src');el.setAttribute('loading','lazy');");
@@ -45,7 +57,7 @@ async function get(url,timeout=30000){const c=new AbortController(),t=setTimeout
  const contrastFix='\n.eyebrow{color:#75552f}.tile span{color:#6e5c46}footer{color:#5d5a50}\n';
  // Historical image titles may be empty; ensure every gallery image link has an accessible name.
  script=script.replace("esc(t)","esc(t||'Archivní fotografie')");
- fs.writeFileSync('dist/index.html',html);fs.writeFileSync('dist/style.css',Buffer.concat([css,Buffer.from(contrastFix)]));fs.writeFileSync('dist/app.js',script);fs.writeFileSync('dist/content.json',content);fs.writeFileSync('dist/media-map.json',JSON.stringify(mapping));fs.writeFileSync('dist/robots.txt','User-agent: *\\nDisallow: /\\n');
- fs.writeFileSync('dist/manifest.json',JSON.stringify({records:63,sourceSha256:PIN,uniqueMedia:groups.size,downloadedMedia:available.size,failedMedia:failed.length,failedHashes:failed,rewrittenUrls:Object.keys(mapping).length}));
+ fs.writeFileSync('dist/index.html',html);fs.writeFileSync('dist/style.css',Buffer.concat([css,Buffer.from(contrastFix)]));fs.writeFileSync('dist/app.js',script);fs.writeFileSync('dist/content.json',JSON.stringify(archive));fs.writeFileSync('dist/content-original.json',content);fs.writeFileSync('dist/media-map.json',JSON.stringify(mapping));fs.writeFileSync('dist/robots.txt','User-agent: *\\nDisallow: /\\n');
+ fs.writeFileSync('dist/manifest.json',JSON.stringify({records:63,sourceSha256:PIN,uniqueMedia:groups.size,downloadedMedia:available.size,inlineMedia:1,inlineReferences,failedMedia:failed.length,failedHashes:failed,rewrittenUrls:Object.keys(mapping).length}));
  console.log('BUILD_COMPLETE',JSON.stringify({records:63,media:available.size,missing:failed.length,urls:Object.keys(mapping).length}));
 })().catch(e=>{console.error(e);process.exit(1)});
