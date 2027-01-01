@@ -8,6 +8,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, executable_path=environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     ids = []
+    homes = {}
     for route in routes:
         page.goto(base + route, wait_until="domcontentloaded")
         entries = page.locator("a[data-archive-primary]").evaluate_all("(a) => a.map(x => [x.dataset.archivePrimary, x.getAttribute('href')])")
@@ -15,7 +16,37 @@ with sync_playwright() as p:
         for identity, href in entries:
             assert href == "/archiv/?id=" + identity
             ids.append(int(identity))
+            homes[int(identity)] = route
     assert sorted(ids) == list(range(63)), f"primary homes must cover 63 original records once: {ids}"
+    # Every historical article has a deterministic way back to its own
+    # thematic section. A shared image keeps links to both source records.
+    for identity, route in sorted(homes.items()):
+        page.goto(base + f"/archiv/?id={identity}", wait_until="domcontentloaded")
+        home = page.locator("#archive-article a[data-archive-home]")
+        home.wait_for(state="visible")
+        assert home.count() == 1, f"exactly one primary return for {identity}"
+        assert home.get_attribute("href") == route + "#archive-context-title", f"wrong primary home {identity}"
+        assert page.locator("#archive-article nav[aria-label='Související části webu']").count() == 1
+    page.goto(base + "/archiv/?id=46", wait_until="domcontentloaded")
+    gallery_link = page.locator("#archive-article a[data-archive-gallery]")
+    gallery_link.wait_for(state="visible")
+    assert gallery_link.get_attribute("href") == "/galerie/#gallery-source-46-1"
+    gallery_link.click()
+    target = page.locator("#gallery-source-46-1")
+    assert target.evaluate("d => d.open"), "a deep link opens its exact gallery group"
+    assert target.locator(".restored-photo > a").first.is_visible()
+    target.locator("a[href='/archiv/?id=46']").first.click()
+    page.locator("#archive-article a[data-archive-home]").wait_for(state="visible")
+    page.locator("#archive-article a[data-archive-home]").click()
+    assert page.locator("a[data-archive-primary='46']").is_visible()
+    page.goto(base + "/archiv/?id=5", wait_until="domcontentloaded")
+    page.locator("#archive-article a[data-archive-home]").wait_for(state="visible")
+    related = page.locator("#archive-article a[data-archive-gallery]").evaluate_all("(a) => a.map(x => x.getAttribute('href'))")
+    assert "/galerie/#gallery-source-5-1" in related and any(x.startswith("/galerie/#gallery-source-10-") for x in related), "shared photo provenance must retain both destinations"
+    page.goto(base + "/archiv/?id=999", wait_until="domcontentloaded")
+    page.get_by_text("Tento záznam v archivu není.", exact=False).wait_for(state="visible")
+    assert page.locator("#archive-article a[data-archive-home], #archive-article a[data-archive-gallery]").count() == 0
+    print("PASS: all 63 exact article return links; gallery deep link opens exact group, source round trip, shared provenance, invalid record")
     page.goto(base + "/galerie/", wait_until="domcontentloaded")
     photos = page.locator(".restored-photo > a")
     assert photos.count() == 119
