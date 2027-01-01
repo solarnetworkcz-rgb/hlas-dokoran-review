@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { sourceLinks } from '../../content/site';
+import { fullSizeOriginals } from '../../content/full-size-originals';
+const fullSizeGroups = Array.from({ length: Math.ceil(fullSizeOriginals.length / 12) }, (_, index) => fullSizeOriginals.slice(index * 12, (index + 1) * 12));
 ---
 
 <BaseLayout title="Galerie" active="/galerie/" description="Původní fotoreportáže z koncertů, koledování a muzikoterapeutických setkání Mon Akirah.">
@@ -46,6 +48,35 @@ import { sourceLinks } from '../../content/site';
         <figure class="restored-photo"><a href="/assets/9d5592e76ac977cb0fab57b92cccf7eec82194017979587287644174b53e9bd5.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 26"><img src="/assets/9d5592e76ac977cb0fab57b92cccf7eec82194017979587287644174b53e9bd5.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 26" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
         <figure class="restored-photo"><a href="/assets/f1434272dc613a8fe2f8de6e16ea2853f9fa3693b02d2c9329774a1651b07a3f.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 27"><img src="/assets/f1434272dc613a8fe2f8de6e16ea2853f9fa3693b02d2c9329774a1651b07a3f.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 27" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
         <figure class="restored-photo"><a href="/assets/d610672c00cb29592a1c3d48bbcdbcea7ea84b2e99f967d303d6cca12ad27393.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 28"><img src="/assets/d610672c00cb29592a1c3d48bbcdbcea7ea84b2e99f967d303d6cca12ad27393.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 28" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="gallery-full-originals-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <p class="eyebrow">DALŠÍ PŮVODNÍ OBRAZOVÉ MATERIÁLY</p>
+        <h2 id="gallery-full-originals-title">Další archivní snímky v původní kvalitě</h2>
+        <p class="lead">Dalších {fullSizeOriginals.length} originálů je rozděleno do menších skupin. Otevřete tu, kterou si chcete prohlédnout.</p>
+      </div>
+      <div class="gallery-originals-groups">
+        {fullSizeGroups.map((photos, groupIndex) => (
+          <details class="gallery-originals-group">
+            <summary>Snímky {29 + groupIndex * 12}–{28 + groupIndex * 12 + photos.length}</summary>
+            <div class="restored-photo-grid">
+              {photos.map((src, photoIndex) => {
+                const number = 29 + groupIndex * 12 + photoIndex;
+                return (
+                  <figure class="restored-photo">
+                    <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Otevřít archivní snímek ${number}`}>
+                      <img src={src} alt={`Obrazový materiál z původního archivu Hlas Dokořán, snímek ${number}`} loading="lazy" decoding="async" />
+                    </a>
+                    <figcaption>Původní archiv Hlas Dokořán</figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </details>
+        ))}
       </div>
     </div>
   </section>
@@ -98,4 +129,9 @@ import { sourceLinks } from '../../content/site';
   .restored-photo a:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: -3px; }
   .restored-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #f5f0e7; }
   .restored-photo figcaption { padding: .7rem .9rem; font-size: .9rem; }
+  .gallery-originals-groups { display: grid; gap: .8rem; }
+  .gallery-originals-group { border: 1px solid var(--line, #d8cbb8); border-radius: .85rem; background: var(--surface, #fffdfa); padding: .8rem 1rem; }
+  .gallery-originals-group summary { cursor: pointer; min-height: 44px; padding: .6rem 0; font-weight: 600; }
+  .gallery-originals-group summary:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: 3px; }
+  .gallery-originals-group .restored-photo-grid { margin-top: .8rem; }
 </style>

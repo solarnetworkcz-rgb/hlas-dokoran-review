@@ -65,7 +65,7 @@ with sync_playwright() as p:
     # Each explicitly approved restored original must be present and decode,
     # including images below the initial viewport, without a remote fallback.
     page.goto(BASE_URL + "/galerie/", wait_until="domcontentloaded")
-    images = page.locator(".restored-photo img")
+    images = page.locator('section[aria-labelledby="gallery-photos-title"] .restored-photo img')
     if images.count() != 28:
         raise RuntimeError(f"expected 28 restored originals, got {images.count()}")
     refs = images.evaluate_all("images => images.map(img => img.getAttribute('src'))")
@@ -84,6 +84,39 @@ with sync_playwright() as p:
         if not decoded:
             raise RuntimeError("a restored original did not decode or its link/alt failed")
     print("PASS: 28 unique restored local originals decoded; original link and alt verified")
+    groups = page.locator(".gallery-originals-group")
+    all_restored = page.locator(".restored-photo img")
+    if groups.count() != 8 or all_restored.count() != 119:
+        raise RuntimeError("expected 8 groups with a total of 119 verified originals")
+    all_refs = all_restored.evaluate_all("images => images.map(img => img.getAttribute('src'))")
+    if len(set(all_refs)) != 119 or any(not ref or not ref.startswith("/assets/") for ref in all_refs):
+        raise RuntimeError("all restored assets must be unique local sources")
+    for group in groups.all():
+        group.locator("summary").click()
+        if not group.evaluate("element => element.open"):
+            raise RuntimeError("full-size gallery group did not open")
+        for image in group.locator("img").all():
+            image.scroll_into_view_if_needed()
+            if not image.evaluate("""async img => {
+              try { await img.decode(); } catch { return false; }
+              const anchor = img.closest("a");
+              return img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 &&
+                new URL(img.currentSrc).origin === location.origin && anchor &&
+                new URL(anchor.href).pathname === new URL(img.currentSrc).pathname &&
+                Boolean(img.alt.trim());
+            }"""):
+                raise RuntimeError("a full-size original failed to decode or link")
+        group.locator("summary").click()
+        if group.evaluate("element => element.open"):
+            raise RuntimeError("full-size gallery group did not collapse")
+    page.set_viewport_size({"width": 320, "height": 800})
+    first_group = groups.first
+    first_group.locator("summary").click()
+    if not page.evaluate("document.documentElement.scrollWidth <= innerWidth"):
+        raise RuntimeError("opened full-size gallery group overflows at 320px")
+    first_group.locator("summary").click()
+    page.set_viewport_size({"width": 1280, "height": 900})
+    print("PASS: 91 additional verified full-size originals decoded in 8 expandable groups, 119 unique local originals total; mobile group fits")
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     nav = page.get_by_role("navigation", name="Hlavní navigace")

@@ -27,6 +27,7 @@ import PageIntro from '../../components/PageIntro.astro';
 
 <script>
   import { resolveVerifiedArchiveImageSrc } from '../../lib/archive-image-source.ts';
+  import { restoredFullImageLinks, restoredThumbnailSources } from '../../content/full-size-originals';
   import { createArchiveViewGeneration, settleIfCurrent } from '../../lib/archive-view-generation.ts';
   const dataPath = '/archive-index.json';
   const base = 'https://hlasdokoran.blogspot.com/';
@@ -60,6 +61,9 @@ import PageIntro from '../../components/PageIntro.astro';
   ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjDoqRUTQdco0GzJJCkxLNsioC569Y5X0U6q9UdY7EGj6BgN2iEZYWGnKaIX2R5fnCLIRrBtDAfKR-KZaNPnKMzSaWRdjl1ct9HK9AM1MyfCJkQAplYdtMT5KJlNBqxBOYgBagl-K0Tbgnm/s1600/dsc_0144.jpg", "/assets/f1434272dc613a8fe2f8de6e16ea2853f9fa3693b02d2c9329774a1651b07a3f.jpg"],
   ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjONDriNpS-K7yijWKUjmdLl0NLeIdclCrs6WY2m5A8OpFM7E2iDRycd1R9i3UGeZ0hffiZdT4ItSzhaVMWhG1kaNvD87rYGad5Fw_IcjXO1vDgwvgz4tJX7NJG7pyfWov2pIaFPsqKKndj/s1600/3.str..jpg", "/assets/d610672c00cb29592a1c3d48bbcdbcea7ea84b2e99f967d303d6cca12ad27393.jpg"],
   ]);
+  const verifiedFullImageLinks = new Map(restoredFullImageLinks);
+  for (const [source, asset] of restoredFullImageLinks) verifiedOriginalImageAssets.set(source, asset);
+  for (const [source, asset] of restoredThumbnailSources) verifiedOriginalImageAssets.set(source, asset);
   const allowedTags = new Set([
     'P','DIV','SPAN','B','STRONG','EM','I','U','S','BR','H1','H2','H3','H4','H5','H6',
     'UL','OL','LI','BLOCKQUOTE','PRE','CODE','TABLE','THEAD','TBODY','TR','TD','TH',
@@ -123,6 +127,12 @@ import PageIntro from '../../components/PageIntro.astro';
             );
             if (resolvedImageSrc === null) element.removeAttribute(name);
             else element.setAttribute(name, resolvedImageSrc);
+            continue;
+          }
+          const verifiedFullLink = element.tagName === 'A' && name === 'href'
+            ? verifiedFullImageLinks.get(rawSource) : undefined;
+          if (verifiedFullLink) {
+            element.setAttribute(name, verifiedFullLink);
             continue;
           }
           const raw = rawSource.trim();
