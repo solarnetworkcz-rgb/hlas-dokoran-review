@@ -39,6 +39,7 @@ import PageIntro from '../../components/PageIntro.astro';
   const article = document.querySelector<HTMLElement>('#archive-article');
   const count = document.querySelector<HTMLElement>('#archive-count');
   const error = document.querySelector<HTMLElement>('#archive-error');
+  if (!search || !results || !article || !count || !error) throw new Error('archive-ui-incomplete');
 
   type ArchiveRecord = { title?: unknown; html?: unknown; url?: unknown; kind?: unknown };
   let records: ArchiveRecord[] = [];
