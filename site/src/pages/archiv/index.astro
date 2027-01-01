@@ -28,6 +28,12 @@ import PageIntro from '../../components/PageIntro.astro';
 <script>
   const dataPath = '/archive-index.json';
   const base = 'https://hlasdokoran.blogspot.com/';
+  const verifiedOriginalImageAssets = new Map<string, string>([
+  ["https://blogger.googleusercontent.com/img/a/AVvXsEj9FvWNdw--FAstFCDg5_aRVUbdGAdNjx1B4h-lDjPXuhhm3zzptsacjXOv6hOvmmYqjIO-iQcLRnfFc1iGmt8TrmCeURgqibfftqfOiVojrLd3bSydIrN78_dZl11wR08yIQ3HUl7jekkmTcQ6PP2mmiWIHZDpMoS3kbbhlOEniLd_lsnP3x7gOAlRZAen=w137-h200", "/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg"],
+  ["https://blogger.googleusercontent.com/img/a/AVvXsEi4qZYkQ8V0pCjt3PCHnH4E3aKCxto6YIGRSaQR2dAIdRwTVjOYytoYLABwgbjL5dWOJWXcHYH8ciJQ7VVccn3LVd6Adu1opj1yxk1oY3ySYuLBT3U16cDtQdz4S6SxC_MWzQvqzKNIYArtjcaWkeUHIJ-LO4MtFO39o7lTWBB_2S7dHhgcfXtA3fHajw=w229-h285", "/assets/5f6d6a5be66b1599af73738852ba5c07d412c84fd7c386feb8adc6980bc957fa.jpg"],
+  ["https://blogger.googleusercontent.com/img/a/AVvXsEjSJSdGgvIJxcv0z5Ug7Rbjph2P53DokX5pLljvfFNj-BjN2QSzhVO1vyTxuYULVpPu-9kfjnHbMLq4Hq15D3SfUPI0vBAjN2iAgFnF_erXQfzZJALnFjETyVcLk6B9IA0ddkxmb36ZBS3GZnpD1GX1omPeG6o9WTCFdTTDkuaxT4ueumSBFgUlmi0x6_8r", "/assets/66296ec6b9e4954846efe9e6f3d3ff07852cabf6efdcd27ac8283a611c347535.png"],
+  ["https://blogger.googleusercontent.com/img/a/AVvXsEg_h4YwT5yiCQOrDvdIbrUfT3N_eRcfoT2XvbT4hHUPv8WMco2KU6SfuWM9XEW-JU_tXUfMQt8S4v8XD6ck70iZAHc3oe-YGyl0UZ35Kog-sHop3D3V2n-j-KgfrWdtVFo43VMLjkjke42HoAPVbYsnTwGb5Tqg0-vJjLzSjPo3jVIKFiDAfDq-SGTVA730", "/assets/8fa4027762e8ce625617a76c0c5f814ea71c5c073c2a1935ca36edbe087b7bd9.jpg"],
+  ]);
   const allowedTags = new Set([
     'P','DIV','SPAN','B','STRONG','EM','I','U','S','BR','H1','H2','H3','H4','H5','H6',
     'UL','OL','LI','BLOCKQUOTE','PRE','CODE','TABLE','THEAD','TBODY','TR','TD','TH',
@@ -79,10 +85,18 @@ import PageIntro from '../../components/PageIntro.astro';
         }
         for (const name of ['href','src']) {
           if (!element.hasAttribute(name)) continue;
-          const raw = element.getAttribute(name)?.trim() ?? '';
+          const rawSource = element.getAttribute(name) ?? '';
+          const isImage = element.tagName === 'IMG' && name === 'src';
+          if (isImage) {
+            const localAsset = verifiedOriginalImageAssets.get(rawSource);
+            if (localAsset) {
+              element.setAttribute(name, localAsset);
+              continue;
+            }
+          }
+          const raw = rawSource.trim();
           try {
             const url = new URL(raw, base);
-            const isImage = element.tagName === 'IMG' && name === 'src';
             const allowed = isImage
               ? url.protocol === 'https:'
               : url.protocol === 'https:' || url.protocol === 'mailto:' || url.protocol === 'tel:';
