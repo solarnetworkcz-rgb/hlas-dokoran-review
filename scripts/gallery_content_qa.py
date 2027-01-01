@@ -18,6 +18,21 @@ with sync_playwright() as p:
             ids.append(int(identity))
             homes[int(identity)] = route
     assert sorted(ids) == list(range(63)), f"primary homes must cover 63 original records once: {ids}"
+    # Privacy must be verified on the generated deployed artifact, not only in the renderer.
+    public_index = page.request.get(base+"/archive-index.json").json()
+    for identity in (10,14,24,32):
+        row = public_index["records"][identity]
+        expected_url = "urn:hlas-dokoran:redacted:"+str(identity)
+        assert row["redacted"] is True and row["url"] == expected_url and row["title"] == "Historický obsah skryt do schválení"
+        response = page.request.get(base+f"/archive-records/{identity}.json")
+        assert response.status == 200
+        assert response.json() == {"schemaVersion":1,"id":identity,"record":{"title":"Historický obsah skryt do schválení","url":expected_url,"html":"<p>Historický obsah není v tomto náhledu k dispozici.</p>","redacted":True}}
+        page.goto(base+f"/archiv/?id={identity}",wait_until="domcontentloaded")
+        page.get_by_text("Historický obsah není v tomto náhledu k dispozici.",exact=True).wait_for(state="visible")
+        assert page.locator("#archive-article .archive-source").count() == 0
+    assert page.request.get(base+"/archive-content.json").status == 404
+    assert page.request.get(base+"/archive-topics.json").status == 404
+    print("PASS: four exact public placeholders and absent raw master/source topics; no original link")
     # Every historical article has a deterministic way back to its own
     # thematic section. A shared image keeps links to both source records.
     for identity, route in sorted(homes.items()):
@@ -43,6 +58,10 @@ with sync_playwright() as p:
     page.locator("#archive-article a[data-archive-home]").wait_for(state="visible")
     related = page.locator("#archive-article a[data-archive-gallery]").evaluate_all("(a) => a.map(x => x.getAttribute('href'))")
     assert "/galerie/#gallery-source-5-1" in related and any(x.startswith("/galerie/#gallery-source-10-") for x in related), "shared photo provenance must retain both destinations"
+    page.goto(base + "/archiv/?id=23", wait_until="domcontentloaded")
+    page.locator("#archive-article a[data-archive-home]").wait_for(state="visible")
+    assert page.locator("#archive-article a[data-archive-gallery]").count() >= 1, "verified shared workshop images must remain discoverable from record 23"
+    assert page.locator("#archive-article a[data-archive-gallery]").get_attribute("href").startswith("/galerie/#gallery-source-10-")
     page.goto(base + "/archiv/?id=999", wait_until="domcontentloaded")
     page.get_by_text("Tento záznam v archivu není.", exact=False).wait_for(state="visible")
     assert page.locator("#archive-article a[data-archive-home], #archive-article a[data-archive-gallery]").count() == 0

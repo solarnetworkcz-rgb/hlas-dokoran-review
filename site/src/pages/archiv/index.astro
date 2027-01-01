@@ -88,7 +88,7 @@ import PageIntro from '../../components/PageIntro.astro';
   const error = document.querySelector<HTMLElement>('#archive-error')!;
   if (!search || !topicSelect || !results || !article || !count || !error) throw new Error('archive-ui-incomplete');
 
-  type ArchiveRecord = { id?: unknown; title?: unknown; html?: unknown; url?: unknown; topicIds?: unknown; kind?: unknown };
+  type ArchiveRecord = { id?: unknown; title?: unknown; html?: unknown; url?: unknown; topicIds?: unknown; kind?: unknown; redacted?: unknown };
   type ArchiveTopic = { id: string; label: string };
   let records: ArchiveRecord[] = [];
   let topics: ArchiveTopic[] = [];
@@ -329,7 +329,7 @@ import PageIntro from '../../components/PageIntro.astro';
         const contextualNavigation = archiveContextNavigation(index);
         if (contextualNavigation) article.append(contextualNavigation);
         article.append(body);
-        const href = sourceHref(detail.url);
+        const href = detail.redacted === true ? null : sourceHref(detail.url);
         if (href) {
           const source = document.createElement('p');
           source.className = 'archive-source';

@@ -1,6 +1,6 @@
 export const sourceLinks = {
   home: 'https://hlasdokoran.blogspot.com/',
-  biography: 'https://hlasdokoran.blogspot.com/p/monika-obermajerova-sramlova-nar.html',
+  biography: '/archiv/?id=14',
   individualVoice: 'https://hlasdokoran.blogspot.com/p/blog-page_65.html',
   voiceWorkshop: 'https://hlasdokoran.blogspot.com/p/blog-page_84.html',
   circleOfSound: 'https://hlasdokoran.blogspot.com/p/blog-page_41.html',

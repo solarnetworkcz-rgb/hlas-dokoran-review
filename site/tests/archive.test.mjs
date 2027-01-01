@@ -44,7 +44,7 @@ test('curated topic index covers every original record with known topic IDs', as
 });
 
 
-test('compact index and lazy record files preserve every original record', async () => {
+test('compact index preserves 59 original records and four exact approved public placeholders', async () => {
   const [snapshotBytes, indexBytes] = await Promise.all([
     readFile(snapshot),
     readFile(new URL('../public/archive-index.json', import.meta.url)),
@@ -63,12 +63,19 @@ test('compact index and lazy record files preserve every original record', async
     const indexed = index.records[id];
     const payload = details[id];
     assert.equal(indexed.id, id);
-    assert.equal(indexed.url, original.url);
-    assert.equal(indexed.title, original.title);
     assert.ok(Array.isArray(indexed.topicIds) && indexed.topicIds.length > 0);
     assert.equal(payload.schemaVersion, 1);
     assert.equal(payload.id, id);
-    assert.deepEqual(payload.record, original);
+    if ([10,14,24,32].includes(id)) {
+      const expected = {title:'Historický obsah skryt do schválení',url:'urn:hlas-dokoran:redacted:'+id,html:'<p>Historický obsah není v tomto náhledu k dispozici.</p>',redacted:true};
+      assert.deepEqual(indexed,{id,title:expected.title,url:expected.url,topicIds:indexed.topicIds,redacted:true});
+      assert.deepEqual(payload,{schemaVersion:1,id,record:expected});
+    } else {
+      assert.equal(indexed.url,original.url);
+      assert.equal(indexed.title,original.title);
+      assert.deepEqual(payload.record,original);
+      assert.notEqual(indexed.redacted,true);
+    }
   }
 });
 const archiveImageFixture = new Map([

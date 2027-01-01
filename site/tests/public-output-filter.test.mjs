@@ -8,20 +8,27 @@ import { fileURLToPath } from "node:url";
 
 const candidateScript = fileURLToPath(new URL("../scripts/filter-public-output.mjs", import.meta.url));
 
+const REDACTED = [10,14,24,32];
+const TITLE = "Historický obsah skryt do schválení";
+const HTML = "<p>Historický obsah není v tomto náhledu k dispozici.</p>";
 async function makeOutput(dist) {
-  await mkdir(join(dist, "archive-records"), { recursive: true });
-  await writeFile(join(dist, "archive-content.json"), "synthetic-master");
-  await writeFile(join(dist, "archive-index.json"), "synthetic-index");
-  const retained = new Map([["archive-index.json", "synthetic-index"]]);
-  for (let index = 0; index < 63; index += 1) {
-    const name = String(index) + ".json";
-    const bytes = "synthetic-record-" + index;
-    await writeFile(join(dist, "archive-records", name), bytes);
-    retained.set("archive-records/" + name, bytes);
+  await mkdir(join(dist,"archive-records"),{recursive:true});
+  await writeFile(join(dist,"archive-content.json"),"synthetic-master");
+  await writeFile(join(dist,"archive-topics.json"),"synthetic-private-topics");
+  const index = {schemaVersion:1,recordCount:63,records:Array.from({length:63},(_,id)=> REDACTED.includes(id)
+    ? {id,title:TITLE,url:"urn:hlas-dokoran:redacted:"+id,topicIds:["fixture"],redacted:true}
+    : {id,title:"Synthetic title",url:"https://fixture.invalid/"+id,topicIds:["fixture"]})};
+  const indexBytes = JSON.stringify(index);
+  await writeFile(join(dist,"archive-index.json"),indexBytes);
+  const retained = new Map([["archive-index.json",indexBytes]]);
+  for (let id=0;id<63;id+=1) {
+    const name=String(id)+".json";
+    const bytes=REDACTED.includes(id) ? JSON.stringify({schemaVersion:1,id,record:{title:TITLE,url:"urn:hlas-dokoran:redacted:"+id,html:HTML,redacted:true}}) : "synthetic-record-"+id;
+    await writeFile(join(dist,"archive-records",name),bytes);
+    retained.set("archive-records/"+name,bytes);
   }
   return retained;
 }
-
 async function makeFixture({ symlinkDist = false } = {}) {
   const workspace = await mkdtemp(join(tmpdir(), "hlas-output-filter-"));
   const siteRoot = join(workspace, "site");
@@ -48,12 +55,13 @@ async function assertRetainedBytes(dist, retained) {
   assert.equal((await readdir(join(dist, "archive-records"))).length, 63);
 }
 
-test("filters only the synthetic root master and preserves the synthetic index and all 63 records", async () => {
+test("filters nonpublic source artifacts and preserves 63 records including four exact placeholders", async () => {
   const fixture = await makeFixture();
   try {
     const result = runCandidate(fixture);
     assert.equal(result.status, 0, result.stderr);
     await assert.rejects(readFile(join(fixture.dist, "archive-content.json")), { code: "ENOENT" });
+    await assert.rejects(readFile(join(fixture.dist, "archive-topics.json")), { code: "ENOENT" });
     await assertRetainedBytes(fixture.dist, fixture.retained);
   } finally {
     await rm(fixture.workspace, { recursive: true, force: true });
@@ -116,4 +124,16 @@ test("rejects nested or incomplete output before deleting the master", async (t)
       await rm(fixture.workspace, { recursive: true, force: true });
     }
   });
+});
+
+test("fails closed before removal if a protected record is not an exact placeholder", async () => {
+  const fixture = await makeFixture();
+  try {
+    await writeFile(join(fixture.dist,"archive-records","10.json"),JSON.stringify({schemaVersion:1,id:10,record:{title:TITLE,url:"urn:hlas-dokoran:redacted:10",html:"<p>Synthetic original</p>",redacted:true}}));
+    const result = runCandidate(fixture);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/archive-placeholder-record-mismatch/);
+    assert.equal(await readFile(join(fixture.dist,"archive-content.json"),"utf8"),"synthetic-master");
+    assert.equal(await readFile(join(fixture.dist,"archive-topics.json"),"utf8"),"synthetic-private-topics");
+  } finally { await rm(fixture.workspace,{recursive:true,force:true}); }
 });

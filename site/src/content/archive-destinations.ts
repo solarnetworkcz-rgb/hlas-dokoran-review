@@ -1,4 +1,4 @@
-// Primary homes for every preserved source record. No content is copied or reclassified as current offers.
+// Primary homes for every preserved source record. Four approved private-sensitive records use placeholders.
 export const archiveDestinations = [
   {
     "route": "/",
@@ -16,7 +16,7 @@ export const archiveDestinations = [
     "entries": [
       {
         "id": 14,
-        "title": "O mně"
+        "title": "Historický obsah skryt do schválení · záznam 14"
       },
       {
         "id": 36,
@@ -44,7 +44,7 @@ export const archiveDestinations = [
     "entries": [
       {
         "id": 24,
-        "title": "ČLANKY - ZAMYŠLENÍ"
+        "title": "Historický obsah skryt do schválení · záznam 24"
       },
       {
         "id": 44,
@@ -184,7 +184,7 @@ export const archiveDestinations = [
     "entries": [
       {
         "id": 10,
-        "title": "Kalendář akcí - HISTORIE"
+        "title": "Historický obsah skryt do schválení · záznam 10"
       },
       {
         "id": 40,
@@ -338,7 +338,7 @@ export const archiveDestinations = [
     "entries": [
       {
         "id": 32,
-        "title": "Info o nástrojích"
+        "title": "Historický obsah skryt do schválení · záznam 32"
       },
       {
         "id": 33,

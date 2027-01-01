@@ -93,7 +93,8 @@ export const galleryCategories = [
             "src": "/assets/361e6fb6953a00e1a48273442864207e2330aba0b647ee89bdd2457d220a9466.jpg",
             "kind": "full",
             "sourceIds": [
-              4
+              4,
+              10
             ]
           },
           {
@@ -337,7 +338,8 @@ export const galleryCategories = [
             "src": "/assets/b5248c5e7d78217cf781c785ad71ac5cd34e997f4534072ebbc46fa711c4dadc.jpg",
             "kind": "full",
             "sourceIds": [
-              10
+              10,
+              23
             ]
           },
           {
@@ -373,7 +375,8 @@ export const galleryCategories = [
             "src": "/assets/ea7a9b76b763c0e8d9d27b29f14b8dccf1872686c19d56ceb729c6d8705f0eac.jpg",
             "kind": "full",
             "sourceIds": [
-              10
+              10,
+              23
             ]
           },
           {
@@ -479,7 +482,8 @@ export const galleryCategories = [
             "src": "/assets/9466cad09ac341e28586b78eaeee4a5968c2f34ece656d8ca1846b07ef75baef.jpg",
             "kind": "full",
             "sourceIds": [
-              10
+              10,
+              23
             ]
           },
           {
@@ -622,7 +626,8 @@ export const galleryCategories = [
             "src": "/assets/5fe590b11a441d9de29f937addfa5365641ac2c7ce35acd5c0df058e08843eb8.jpg",
             "kind": "full",
             "sourceIds": [
-              5
+              5,
+              10
             ]
           },
           {

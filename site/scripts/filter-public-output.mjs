@@ -3,6 +3,10 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MASTER_NAME = "archive-content.json";
+const TOPICS_NAME = "archive-topics.json";
+const REDACTED = new Set([10,14,24,32]);
+const PLACEHOLDER_TITLE = "Historický obsah skryt do schválení";
+const PLACEHOLDER_HTML = "<p>Historický obsah není v tomto náhledu k dispozici.</p>";
 const RECORD_COUNT = 63;
 
 function fail(code) {
@@ -64,6 +68,24 @@ async function requireRetainedArchivePaths(distRoot) {
   }
 }
 
+async function requireRedactedArchive(distRoot) {
+  let index;
+  try { index = JSON.parse(await readFile(join(distRoot,"archive-index.json"),"utf8")); }
+  catch { fail("archive-public-index-invalid"); }
+  if (index.schemaVersion !== 1 || index.recordCount !== RECORD_COUNT || !Array.isArray(index.records) || index.records.length !== RECORD_COUNT) fail("archive-public-index-invalid");
+  for (const id of REDACTED) {
+    const row = index.records[id], url = "urn:hlas-dokoran:redacted:" + id;
+    if (!row || row.id !== id || row.title !== PLACEHOLDER_TITLE || row.url !== url || row.redacted !== true || !Array.isArray(row.topicIds) || !row.topicIds.every(t => typeof t === "string") || Object.keys(row).sort().join(",") !== "id,redacted,title,topicIds,url") fail("archive-placeholder-index-mismatch");
+    let detail;
+    try { detail = JSON.parse(await readFile(join(distRoot,"archive-records",id+".json"),"utf8")); }
+    catch { fail("archive-placeholder-record-invalid"); }
+    const record = detail.record;
+    if (detail.schemaVersion !== 1 || detail.id !== id || Object.keys(detail).sort().join(",") !== "id,record,schemaVersion" ||
+        !record || record.title !== PLACEHOLDER_TITLE || record.url !== url || record.html !== PLACEHOLDER_HTML || record.redacted !== true ||
+        Object.keys(record).sort().join(",") !== "html,redacted,title,url") fail("archive-placeholder-record-mismatch");
+  }
+}
+
 async function findMasterFiles(directory, found) {
   const entries = await readdir(directory, { withFileTypes: true });
   for (const entry of entries) {
@@ -74,20 +96,24 @@ async function findMasterFiles(directory, found) {
       continue;
     }
     if (!entry.isFile()) fail("public-output-entry-type-unreviewed");
-    if (entry.name === MASTER_NAME) found.push(resolve(target));
+    if (entry.name === MASTER_NAME || entry.name === TOPICS_NAME) found.push(resolve(target));
   }
 }
 
 async function main() {
   const { siteRoot, distRoot } = await deriveTrustedDistRoot();
   await requireRetainedArchivePaths(distRoot);
+  await requireRedactedArchive(distRoot);
   const expectedMaster = resolve(join(distRoot, MASTER_NAME));
+  const expectedTopics = resolve(join(distRoot, TOPICS_NAME));
   const found = [];
   await findMasterFiles(distRoot, found);
-  if (found.length !== 1 || found[0] !== expectedMaster) fail("archive-content-output-ambiguous");
+  if (found.length !== 2 || !found.includes(expectedMaster) || !found.includes(expectedTopics)) fail("archive-content-output-ambiguous");
   await requireRegularFile(expectedMaster, "archive-content-output-missing-or-invalid");
+  await requireRegularFile(expectedTopics, "archive-topics-output-missing-or-invalid");
 
   await unlink(expectedMaster);
+  await unlink(expectedTopics);
   const canonicalDistAfter = await realpath(distRoot).catch(() => null);
   if (canonicalDistAfter !== distRoot) fail("output-root-changed-during-filter");
   const remaining = [];
@@ -95,7 +121,8 @@ async function main() {
   if (remaining.length !== 0) fail("archive-content-output-remains");
   await requireRetainedArchivePaths(distRoot);
   if (resolve(distRoot) !== resolve(siteRoot, "dist")) fail("output-boundary-changed");
-  console.log("public build filter: excluded one master; retained 63 record paths");
+  await requireRedactedArchive(distRoot);
+  console.log("public build filter: excluded master and source topics; four placeholders, retained 63 record paths");
 }
 
 await main();

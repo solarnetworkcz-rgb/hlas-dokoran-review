@@ -196,8 +196,8 @@ with sync_playwright() as p:
 
     # Retain all original YouTube links, but never request remote media during
     # this check. Only the local static build is loaded; no video is played.
-    media_records = {1: 4, 5: 4, 8: 3, 9: 3, 10: 14, 14: 2, 15: 1, 16: 3,
-                     19: 20, 20: 13, 24: 2, 34: 5, 36: 9}
+    media_records = {1: 4, 5: 4, 8: 3, 9: 3, 10: 0, 14: 0, 15: 1, 16: 3,
+                     19: 20, 20: 13, 24: 0, 34: 5, 36: 9}
     media_page = browser.new_page(viewport={"width": 1280, "height": 900}, service_workers="block")
     try:
         from urllib.parse import urlsplit
@@ -218,7 +218,7 @@ with sync_playwright() as p:
             }""")
             if counts != {"total": expected_count, "https": expected_count}:
                 raise RuntimeError(f"record {record_id}: expected {expected_count} HTTPS YouTube links, got {counts}")
-        print("PASS: preserved all 83 original YouTube references across 13 records as HTTPS; no remote playback or fetch")
+        print("PASS: 65 allowed historical YouTube references remain HTTPS; 18 links hidden in approved placeholders; no remote playback or fetch")
     finally:
         media_page.close()
 
