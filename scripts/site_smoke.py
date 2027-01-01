@@ -64,12 +64,47 @@ with sync_playwright() as p:
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     nav = page.get_by_role("navigation", name="Hlavní navigace")
-    assert nav.get_by_role("link").count() == 5
-    nav_targets = nav.locator("a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
+    primary_links = nav.locator(":scope > a")
+    assert primary_links.count() == 5, "primary navigation must remain five direct links"
+    nav_targets = primary_links.evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
     assert nav_targets == ["/o-mne/", "/prace-s-hlasem/", "/akce/", "/hudba/", "/kontakt/"], f"navigation route mismatch: {nav_targets}"
+    secondary = nav.locator("details.main-nav-more")
+    assert secondary.count() == 1, "secondary navigation disclosure must exist once"
+    assert secondary.locator("summary").inner_text().strip() == "Další"
+    secondary_targets = secondary.locator("ul a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
+    assert secondary_targets == ["/galerie/", "/archiv/", "/theta-healing/"], f"secondary route mismatch: {secondary_targets}"
+    assert not secondary.evaluate("element => element.open"), "secondary navigation starts collapsed on a primary route"
+    summary = secondary.locator("summary")
+    nav.locator(":scope > a").nth(4).focus()
+    page.keyboard.press("Tab")
+    assert summary.evaluate("element => element === document.activeElement"), "Tab must reach the secondary disclosure"
+    assert summary.evaluate("element => element.matches(':focus-visible')"), "secondary disclosure must show keyboard focus"
+    page.keyboard.press("Space")
+    assert secondary.evaluate("element => element.open"), "Space must open secondary navigation"
+    assert page.evaluate("""() => {
+      const theme = document.querySelector(".theme-switcher summary").getBoundingClientRect();
+      const more = document.querySelector(".main-nav-more summary").getBoundingClientRect();
+      return theme.right <= more.left || more.right <= theme.left || theme.bottom <= more.top || more.bottom <= theme.top;
+    }"""), "desktop theme and navigation controls must not overlap"
+    page.keyboard.press("Tab")
+    assert secondary.locator("ul a").first.evaluate("element => element === document.activeElement"), "opened secondary link must follow its summary in tab order"
+    assert secondary.locator("ul a").first.evaluate("element => element.matches(':focus-visible')"), "secondary links must show keyboard focus"
+    assert secondary.locator("summary").bounding_box()["height"] >= 40
+    assert secondary.locator("ul a").first.bounding_box()["height"] >= 40
+    page.keyboard.press("Shift+Tab")
+    assert summary.evaluate("element => element === document.activeElement"), "Shift+Tab must return to the summary"
+    page.keyboard.press("Enter")
+    assert not secondary.evaluate("element => element.open"), "Enter must close secondary navigation"
     footer_nav = page.get_by_role("navigation", name="Všechny stránky")
     footer_targets = footer_nav.locator("a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
     assert set(footer_targets) == set(ROUTES[:9]), f"footer route mismatch: {footer_targets}"
+    for route in secondary_targets:
+        response = page.goto(BASE_URL + route, wait_until="domcontentloaded")
+        assert response and response.status == 200, f"secondary route {route} must return HTTP 200"
+        active_secondary = page.locator("details.main-nav-more")
+        assert active_secondary.evaluate("element => element.open"), f"secondary navigation must open on {route}"
+        assert active_secondary.locator(f'a[href="{route}"]').get_attribute("aria-current") == "page", f"{route} must be marked current"
+    page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     offer_headings = page.locator(".offer-card h3").all_text_contents()
     assert offer_headings == [
         "Individuální práce s hlasem",
@@ -143,6 +178,29 @@ with sync_playwright() as p:
     page.locator(".theme-switcher summary").click()
     panel = page.locator(".theme-switcher__panel").bounding_box()
     assert panel and panel["x"] >= 0 and panel["x"] + panel["width"] <= 320, "theme panel must remain inside a 320px viewport"
+    page.goto(BASE_URL + "/?style=original", wait_until="domcontentloaded")
+    mobile_secondary = page.locator("details.main-nav-more")
+    mobile_summary = mobile_secondary.locator("summary")
+    mobile_summary.focus()
+    page.keyboard.press("Enter")
+    assert mobile_secondary.evaluate("element => element.open"), "mobile secondary navigation must open without a separate script"
+    assert all(link.is_visible() for link in mobile_secondary.locator("ul a").all()), "all secondary routes must be visible when expanded"
+    mobile_menu = mobile_secondary.locator("ul").bounding_box()
+    assert mobile_menu and mobile_menu["x"] >= 0 and mobile_menu["x"] + mobile_menu["width"] <= 320, "expanded menu must remain within the mobile viewport"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "expanded mobile navigation must not overflow"
+    assert page.evaluate("""() => {
+      const theme = document.querySelector(".theme-switcher summary").getBoundingClientRect();
+      const more = document.querySelector(".main-nav-more summary").getBoundingClientRect();
+      return theme.right <= more.left || more.right <= theme.left || theme.bottom <= more.top || more.bottom <= theme.top;
+    }"""), "theme and navigation controls must not overlap"
+    no_js_page = browser.new_page(viewport={"width": 320, "height": 800}, java_script_enabled=False)
+    no_js_response = no_js_page.goto(BASE_URL + "/?style=original", wait_until="domcontentloaded")
+    assert no_js_response and no_js_response.status == 200, "static route must work with JavaScript disabled"
+    no_js_secondary = no_js_page.locator("details.main-nav-more")
+    no_js_secondary.locator("summary").press("Enter")
+    assert no_js_secondary.evaluate("element => element.open"), "native secondary disclosure must work without JavaScript"
+    assert no_js_secondary.locator("ul a").count() == 3, "all secondary destinations must remain in the no-JS document"
+    no_js_page.close()
 
     assert not errors, f"browser console errors: {errors}"
     browser.close()

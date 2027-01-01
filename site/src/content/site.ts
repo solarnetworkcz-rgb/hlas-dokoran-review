@@ -95,12 +95,16 @@ export const navigation = [
   { href: '/kontakt/', label: 'Kontakt' },
 ];
 
+export const secondaryNavigation = [
+  { href: '/galerie/', label: 'Galerie' },
+  { href: '/archiv/', label: 'Archiv původních textů' },
+  { href: '/theta-healing/', label: 'Theta Healing' },
+];
+
 export const footerNavigation = [
   { href: '/', label: 'Úvod' },
   ...navigation,
-  { href: '/theta-healing/', label: 'Theta Healing' },
-  { href: '/galerie/', label: 'Galerie' },
-  { href: '/archiv/', label: 'Archiv původních textů' },
+  ...secondaryNavigation,
 ];
 
 export const publicEmail = 'hlasdokoran@seznam.cz';
