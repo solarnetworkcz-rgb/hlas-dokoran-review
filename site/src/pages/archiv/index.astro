@@ -38,12 +38,12 @@ import PageIntro from '../../components/PageIntro.astro';
     'LINK','META','BASE','TEMPLATE','VIDEO','AUDIO','SOURCE'
   ]);
   const allowedAttributes = new Set(['href','src','alt','title','width','height','colspan','rowspan']);
-  const search = document.querySelector<HTMLInputElement>('#archive-query');
-  const topicSelect = document.querySelector<HTMLSelectElement>('#archive-topic');
-  const results = document.querySelector<HTMLDivElement>('#archive-results');
-  const article = document.querySelector<HTMLElement>('#archive-article');
-  const count = document.querySelector<HTMLElement>('#archive-count');
-  const error = document.querySelector<HTMLElement>('#archive-error');
+  const search = document.querySelector<HTMLInputElement>('#archive-query')!;
+  const topicSelect = document.querySelector<HTMLSelectElement>('#archive-topic')!;
+  const results = document.querySelector<HTMLDivElement>('#archive-results')!;
+  const article = document.querySelector<HTMLElement>('#archive-article')!;
+  const count = document.querySelector<HTMLElement>('#archive-count')!;
+  const error = document.querySelector<HTMLElement>('#archive-error')!;
   if (!search || !topicSelect || !results || !article || !count || !error) throw new Error('archive-ui-incomplete');
 
   type ArchiveRecord = { id?: unknown; title?: unknown; html?: unknown; url?: unknown; topicIds?: unknown; kind?: unknown };
