@@ -232,7 +232,7 @@ import PageIntro from '../../components/PageIntro.astro';
     }
     records = data.records;
     topics = topicData.topics;
-    recordTopics = new Map(topicData.records.map((record) => [record.url ?? '', record.topicIds ?? []]));
+    recordTopics = new Map<string, string[]>(topicData.records.map((record): [string, string[]] => [record.url ?? '', record.topicIds ?? []]));
     if (records.some((record) => typeof record.url !== 'string' || !recordTopics.has(record.url))) {
       throw new Error('archive-topics-incomplete');
     }
