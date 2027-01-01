@@ -26,6 +26,7 @@ import PageIntro from '../../components/PageIntro.astro';
 </BaseLayout>
 
 <script>
+  import { resolveVerifiedArchiveImageSrc } from '../../lib/archive-image-source.ts';
   const dataPath = '/archive-index.json';
   const base = 'https://hlasdokoran.blogspot.com/';
   const verifiedOriginalImageAssets = new Map<string, string>([
@@ -106,11 +107,14 @@ import PageIntro from '../../components/PageIntro.astro';
           const rawSource = element.getAttribute(name) ?? '';
           const isImage = element.tagName === 'IMG' && name === 'src';
           if (isImage) {
-            const localAsset = verifiedOriginalImageAssets.get(rawSource);
-            if (localAsset) {
-              element.setAttribute(name, localAsset);
-              continue;
-            }
+            const resolvedImageSrc = resolveVerifiedArchiveImageSrc(
+              rawSource,
+              verifiedOriginalImageAssets,
+              base,
+            );
+            if (resolvedImageSrc === null) element.removeAttribute(name);
+            else element.setAttribute(name, resolvedImageSrc);
+            continue;
           }
           const raw = rawSource.trim();
           try {

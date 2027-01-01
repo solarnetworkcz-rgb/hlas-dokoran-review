@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { resolveVerifiedArchiveImageSrc } from '../src/lib/archive-image-source.ts';
 
 const snapshot = new URL('../public/archive-content.json', import.meta.url);
 const expectedSha256 = '93d376a8ac6a5357e4ab12557962d3a52953c0c77d7ad0d582a49f26fd1c6360';
@@ -69,4 +70,54 @@ test('compact index and lazy record files preserve every original record', async
     assert.equal(payload.id, id);
     assert.deepEqual(payload.record, original);
   }
+});
+const archiveImageFixture = new Map([
+  [
+    'https://origin.fixture.invalid/article/photo.jpg',
+    '/assets/0000000000000000000000000000000000000000000000000000000000000000.jpg',
+  ],
+]);
+const archiveImageBase = 'https://preview.fixture.invalid/archiv/';
+
+test('archive image source resolver uses an exact synthetic key', () => {
+  assert.equal(
+    resolveVerifiedArchiveImageSrc(
+      'https://origin.fixture.invalid/article/photo.jpg',
+      archiveImageFixture,
+      archiveImageBase,
+    ),
+    '/assets/0000000000000000000000000000000000000000000000000000000000000000.jpg',
+  );
+});
+
+test('archive image source resolver keeps a nearby unmatched HTTPS URL', () => {
+  assert.equal(
+    resolveVerifiedArchiveImageSrc(
+      'https://origin.fixture.invalid/article/photo.jpg?variant=2',
+      archiveImageFixture,
+      archiveImageBase,
+    ),
+    'https://origin.fixture.invalid/article/photo.jpg?variant=2',
+  );
+});
+
+test('archive image source resolver rejects non-HTTPS input', () => {
+  assert.equal(
+    resolveVerifiedArchiveImageSrc(
+      'javascript:fixtureOnly()',
+      archiveImageFixture,
+      archiveImageBase,
+    ),
+    null,
+  );
+});
+
+test('archive renderer keeps existing IMG policy attributes', async () => {
+  const source = await readFile(new URL('../src/pages/archiv/index.astro', import.meta.url), 'utf8');
+  assert.ok(
+    /^[ \t]*import \{ resolveVerifiedArchiveImageSrc \} from '\.\.\/\.\.\/lib\/archive-image-source\.ts';[ \t]*$/m.test(source) &&
+      /const rawSource = element\.getAttribute\(name\) \?\? '';\s*const isImage = element\.tagName === 'IMG' && name === 'src';\s*if \(isImage\) \{\s*const resolvedImageSrc = resolveVerifiedArchiveImageSrc\(\s*rawSource,\s*verifiedOriginalImageAssets,\s*base,\s*\);\s*if \(resolvedImageSrc === null\) element\.removeAttribute\(name\);\s*else element\.setAttribute\(name, resolvedImageSrc\);\s*continue;\s*\}/.test(source),
+    'renderer imports and calls the exact helper from the actual IMG src branch',
+  );
+  assert.match(source, /if \(element\.tagName === 'IMG'\)\s*\{\s*element\.setAttribute\('loading','lazy'\);\s*element\.setAttribute\('decoding','async'\);\s*element\.setAttribute\('referrerpolicy','no-referrer'\);\s*\}/);
 });
