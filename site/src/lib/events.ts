@@ -40,7 +40,7 @@ const pragueClock = new Intl.DateTimeFormat('en-GB', {
 function hasValidPragueClock(date: string): boolean {
   // Retain the existing Z policy; numeric offsets must match the submitted Prague wall clock.
   if (/Z$/i.test(date)) return true;
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.\\d{1,3})?)?([+-])(\\d{2}):(\\d{2})$/.exec(date);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?([+-])(\d{2}):(\d{2})$/.exec(date);
   if (!match) return false;
   const [, year, month, day, hour, minute, seconds = '00', , offsetHour, offsetMinute] = match;
   if (Number(hour) > 23 || Number(minute) > 59 || Number(seconds) > 59 ||
