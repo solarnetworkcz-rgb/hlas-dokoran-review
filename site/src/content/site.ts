@@ -100,6 +100,7 @@ export const footerNavigation = [
   ...navigation,
   { href: '/theta-healing/', label: 'Theta Healing' },
   { href: '/galerie/', label: 'Galerie' },
+  { href: '/archiv/', label: 'Archiv původních textů' },
 ];
 
 export const publicEmail = 'hlasdokoran@seznam.cz';
