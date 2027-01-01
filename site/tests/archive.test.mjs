@@ -41,3 +41,32 @@ test('curated topic index covers every original record with known topic IDs', as
     assert.ok(archive.records.some((source) => source.url === record.url), `unmatched topic URL ${record.url}`);
   }
 });
+
+
+test('compact index and lazy record files preserve every original record', async () => {
+  const [snapshotBytes, indexBytes] = await Promise.all([
+    readFile(snapshot),
+    readFile(new URL('../public/archive-index.json', import.meta.url)),
+  ]);
+  const source = JSON.parse(snapshotBytes.toString('utf8'));
+  const index = JSON.parse(indexBytes.toString('utf8'));
+  assert.equal(index.schemaVersion, 1);
+  assert.equal(index.recordCount, source.records.length);
+  assert.equal(index.records.length, source.records.length);
+  assert.equal(index.topics.length, 7);
+  const details = await Promise.all(index.records.map(async (entry, id) => {
+    const bytes = await readFile(new URL(`../public/archive-records/${id}.json`, import.meta.url));
+    return JSON.parse(bytes.toString('utf8'));
+  }));
+  for (const [id, original] of source.records.entries()) {
+    const indexed = index.records[id];
+    const payload = details[id];
+    assert.equal(indexed.id, id);
+    assert.equal(indexed.url, original.url);
+    assert.equal(indexed.title, original.title);
+    assert.ok(Array.isArray(indexed.topicIds) && indexed.topicIds.length > 0);
+    assert.equal(payload.schemaVersion, 1);
+    assert.equal(payload.id, id);
+    assert.deepEqual(payload.record, original);
+  }
+});
