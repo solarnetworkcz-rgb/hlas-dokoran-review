@@ -46,7 +46,7 @@ with sync_playwright() as p:
                     )
 
             if route == "/galerie/":
-                page.locator(".restored-photo a").first.click()
+                page.locator(".restored-photo > a").first.click()
                 page.locator("#gallery-lightbox").wait_for(state="visible")
                 result = page.evaluate("""async () => await axe.run(document, {
                   runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }

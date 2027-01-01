@@ -17,14 +17,12 @@ with sync_playwright() as p:
             ids.append(int(identity))
     assert sorted(ids) == list(range(63)), f"primary homes must cover 63 original records once: {ids}"
     page.goto(base + "/galerie/", wait_until="domcontentloaded")
-    photos = page.locator(".restored-photo a")
+    photos = page.locator(".restored-photo > a")
     assert photos.count() == 119
     photos.first.click()
     dialog = page.locator("#gallery-lightbox")
     dialog.wait_for(state="visible")
     assert dialog.locator("[data-gallery-count]").inner_text() == "1 / 119"
-    assert dialog.locator("[data-gallery-image]").evaluate("async img => {await img.decode(); return img.getBoundingClientRect().height > img.naturalHeight && img.getBoundingClientRect().height > 400}")
-    assert "menší původní snímek" in dialog.locator("[data-gallery-resolution]").inner_text()
     assert dialog.locator("[data-gallery-original]").get_attribute("href") == photos.first.get_attribute("href")
     page.keyboard.press("ArrowRight")
     assert dialog.locator("[data-gallery-count]").inner_text() == "2 / 119"
@@ -35,6 +33,16 @@ with sync_playwright() as p:
     page.keyboard.press("Escape")
     assert not dialog.is_visible()
     assert photos.first.evaluate("a => document.activeElement === a")
+    # The small historical source is deliberately not the featured photo.
+    low = page.locator('.restored-photo > a[href="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg"]')
+    group = low.locator("xpath=ancestor::details")
+    if not group.evaluate("d => d.open"):
+        group.locator("summary").click()
+    low.click()
+    assert dialog.locator("[data-gallery-image]").evaluate("async img => {await img.decode(); return img.getBoundingClientRect().height > img.naturalHeight && img.getBoundingClientRect().height > 400}")
+    assert "menší původní snímek" in dialog.locator("[data-gallery-resolution]").inner_text()
+    assert dialog.locator("[data-gallery-source]").get_attribute("href") in ["/archiv/?id=14", base + "/archiv/?id=14"]
+    dialog.locator("[data-gallery-close]").click()
     page.set_viewport_size({"width": 320, "height": 800})
     photos.first.click()
     assert dialog.is_visible()

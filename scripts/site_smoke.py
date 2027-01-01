@@ -65,60 +65,39 @@ with sync_playwright() as p:
     # Each explicitly approved restored original must be present and decode,
     # including images below the initial viewport, without a remote fallback.
     page.goto(BASE_URL + "/galerie/", wait_until="domcontentloaded")
-    images = page.locator('section[aria-labelledby="gallery-photos-title"] .restored-photo img')
-    if images.count() != 28:
-        raise RuntimeError(f"expected 28 restored originals, got {images.count()}")
-    refs = images.evaluate_all("images => images.map(img => img.getAttribute('src'))")
-    if len(set(refs)) != 28 or any(not ref or not ref.startswith("/assets/") for ref in refs):
-        raise RuntimeError("restored originals must be unique local assets")
-    for image in images.all():
-        image.scroll_into_view_if_needed()
-        decoded = image.evaluate("""async img => {
-          try { await img.decode(); } catch { return false; }
-          const anchor = img.closest("a");
-          return img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 &&
-            new URL(img.currentSrc).origin === location.origin && anchor &&
-            new URL(anchor.href).pathname === new URL(img.currentSrc).pathname &&
-            Boolean(img.alt.trim());
-        }""")
-        if not decoded:
-            raise RuntimeError("a restored original did not decode or its link/alt failed")
-    print("PASS: 28 unique restored local originals decoded; original link and alt verified")
+    images = page.locator(".restored-photo img")
     groups = page.locator(".gallery-originals-group")
-    all_restored = page.locator(".restored-photo img")
-    if groups.count() != 17 or all_restored.count() != 119:
-        raise RuntimeError("expected 17 groups with a total of 119 verified originals")
-    all_refs = all_restored.evaluate_all("images => images.map(img => img.getAttribute('src'))")
-    if len(set(all_refs)) != 119 or any(not ref or not ref.startswith("/assets/") for ref in all_refs):
-        raise RuntimeError("all restored assets must be unique local sources")
+    assert images.count() == 119
+    assert page.locator('.restored-photo[data-asset-kind="direct"]').count() == 28
+    assert page.locator('.restored-photo[data-asset-kind="full"]').count() == 91
+    assert groups.count() == 27
+    assert page.locator(".gallery-category").count() == 4
+    refs = images.evaluate_all("images => images.map(img => img.getAttribute('src'))")
+    assert len(set(refs)) == 119 and all(ref.startswith("/assets/") for ref in refs)
     for group in groups.all():
-        group.locator("summary").click()
-        if not group.evaluate("element => element.open"):
-            raise RuntimeError("full-size gallery group did not open")
-        for image in group.locator("img").all():
+        initially_open = group.evaluate("element => element.open")
+        if not initially_open:
+            group.locator("summary").click()
+        assert group.evaluate("element => element.open")
+        for image in group.locator(".restored-photo img").all():
             image.scroll_into_view_if_needed()
-            if not image.evaluate("""async img => {
+            assert image.evaluate("""async img => {
               try { await img.decode(); } catch { return false; }
               const anchor = img.closest("a");
               return img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 &&
                 new URL(img.currentSrc).origin === location.origin && anchor &&
                 new URL(anchor.href).pathname === new URL(img.currentSrc).pathname &&
-                Boolean(img.alt.trim());
-            }"""):
-                raise RuntimeError("a full-size original failed to decode or link")
-        group.locator("summary").click()
-        if group.evaluate("element => element.open"):
-            raise RuntimeError("full-size gallery group did not collapse")
+                Boolean(img.alt.trim()) && img.closest("figure").hasAttribute("data-source-record");
+            }"""), "every verified source image must decode and have provenance"
+        if not initially_open:
+            group.locator("summary").click()
+            assert not group.evaluate("element => element.open")
     page.set_viewport_size({"width": 320, "height": 800})
-    first_group = groups.first
-    first_group.locator("summary").click()
-    if not page.evaluate("document.documentElement.scrollWidth <= innerWidth"):
-        raise RuntimeError("opened full-size gallery group overflows at 320px")
-    first_group.locator("summary").click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "open gallery group must fit at 320px"
     page.set_viewport_size({"width": 1280, "height": 900})
-    print("PASS: 91 additional verified full-size originals decoded in 17 expandable groups, 119 unique local originals total; mobile group fits")
+    print("PASS: 119 originals (28 direct + 91 full), 27 groups, four topics, exact source record links and mobile fit")
 
-    page.locator(".restored-photo a").first.click()
+    page.locator(".restored-photo > a").first.click()
     dialog = page.locator("#gallery-lightbox")
     dialog.wait_for(state="visible")
     assert dialog.locator("[data-gallery-image]").evaluate("async img => {await img.decode(); return img.naturalWidth > 0 && img.naturalHeight > 0}")

@@ -2,9 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { sourceLinks } from '../../content/site';
-import { gallerySourceGroups } from '../../content/gallery-source-groups';
+import { galleryCategories } from '../../content/gallery-source-groups';
 import RelatedArchiveContent from '../../components/RelatedArchiveContent.astro';
-const photoCount = gallerySourceGroups.reduce((count, group) => count + group.assets.length, 0);
+const photoCount = galleryCategories.reduce((count, category) => count + category.groups.reduce((n, group) => n + group.assets.length, 0), 0);
 ---
 
 <BaseLayout title="Galerie" active="/galerie/" description="Původní fotoreportáže z koncertů, koledování a muzikoterapeutických setkání Mon Akirah.">
@@ -16,67 +16,34 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
   <section class="section" aria-labelledby="gallery-photos-title">
     <div class="wrap">
       <div class="section-heading">
-        <p class="eyebrow">OBNOVENÉ ORIGINÁLY</p>
-        <h2 id="gallery-photos-title">Fotografie z archivu</h2>
-        <p class="lead">Kliknutím na fotografii otevřete velký prohlížeč. Mezi všemi 119 snímky můžete listovat šipkami, klávesnicí nebo dotykem. Původní soubor zobrazíte bez zmenšení.</p>
+        <p class="eyebrow">PŮVODNÍ OBRAZOVÉ MATERIÁLY</p>
+        <h2 id="gallery-photos-title">Co si chcete prohlédnout?</h2>
+        <p class="lead">Vyberte téma ze {photoCount} dochovaných snímků, fotografií a dokumentů. Kliknutím otevřete velký prohlížeč, mezi snímky listujte šipkami, klávesnicí nebo dotykem. K dispozici je i velikost 1 : 1.</p>
       </div>
-      <div class="restored-photo-grid">
-        <figure class="restored-photo"><a href="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 1"><img src="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 1" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/5f6d6a5be66b1599af73738852ba5c07d412c84fd7c386feb8adc6980bc957fa.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 2"><img src="/assets/5f6d6a5be66b1599af73738852ba5c07d412c84fd7c386feb8adc6980bc957fa.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 2" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/66296ec6b9e4954846efe9e6f3d3ff07852cabf6efdcd27ac8283a611c347535.png" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 3"><img src="/assets/66296ec6b9e4954846efe9e6f3d3ff07852cabf6efdcd27ac8283a611c347535.png" alt="Fotografie z původního archivu Hlas Dokořán, snímek 3" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/8fa4027762e8ce625617a76c0c5f814ea71c5c073c2a1935ca36edbe087b7bd9.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 4"><img src="/assets/8fa4027762e8ce625617a76c0c5f814ea71c5c073c2a1935ca36edbe087b7bd9.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 4" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/eeb9e1d3a83a5206b0e9715e5882a1e392b23fd0e0fad87762031af8fa686bf9.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 5"><img src="/assets/eeb9e1d3a83a5206b0e9715e5882a1e392b23fd0e0fad87762031af8fa686bf9.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 5" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/d07f86c5e14dae3ef7d07fc7ae3acb206a322d9b52e388de574c2eadff04f6e2.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 6"><img src="/assets/d07f86c5e14dae3ef7d07fc7ae3acb206a322d9b52e388de574c2eadff04f6e2.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 6" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/2503fa15df9f33af345ee1cfb057486ddb0c6d4f7252c656a65d31dc04e5c044.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 7"><img src="/assets/2503fa15df9f33af345ee1cfb057486ddb0c6d4f7252c656a65d31dc04e5c044.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 7" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/26f6902aa7d4ba6d1d131aef1c904ed4a101f00c025b5f738e35c249898abc6e.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 8"><img src="/assets/26f6902aa7d4ba6d1d131aef1c904ed4a101f00c025b5f738e35c249898abc6e.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 8" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/ca4accf1ca9a94b9d5151864a411e8c35de77ac75099050f6b883a66c4e518c0.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 9"><img src="/assets/ca4accf1ca9a94b9d5151864a411e8c35de77ac75099050f6b883a66c4e518c0.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 9" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/8f37f5276615fecce221fcbcb1d50bdde9d9da3a8f820a8fad064a0191c69a42.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 10"><img src="/assets/8f37f5276615fecce221fcbcb1d50bdde9d9da3a8f820a8fad064a0191c69a42.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 10" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/eec8262a50cf3d80947eca82d23817e511a7f413568ef3a5e7be288ebbd283a9.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 11"><img src="/assets/eec8262a50cf3d80947eca82d23817e511a7f413568ef3a5e7be288ebbd283a9.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 11" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/569f4321e8ed6b61e9c3c4338bed2f47fe52208fd9f33f6948def19cd3051773.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 12"><img src="/assets/569f4321e8ed6b61e9c3c4338bed2f47fe52208fd9f33f6948def19cd3051773.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 12" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/6b3ae7791205f52a9c0e5f45028fa0dce2397519e41953a2630f0930e68c06c4.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 13"><img src="/assets/6b3ae7791205f52a9c0e5f45028fa0dce2397519e41953a2630f0930e68c06c4.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 13" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/1b735f69d659fcce7d162bf56c701c27256d440917196a77c3f8f3fa9bc4935c.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 14"><img src="/assets/1b735f69d659fcce7d162bf56c701c27256d440917196a77c3f8f3fa9bc4935c.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 14" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/5f301977d451ac764d5dc37625ae451cb16ad01abeaef455f6ad60b6695c576a.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 15"><img src="/assets/5f301977d451ac764d5dc37625ae451cb16ad01abeaef455f6ad60b6695c576a.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 15" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/3ba3c9ae14e31dcb613005f651ad6ef5100be0f065f3ac7f6062301a6a2ad82a.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 16"><img src="/assets/3ba3c9ae14e31dcb613005f651ad6ef5100be0f065f3ac7f6062301a6a2ad82a.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 16" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/9147683bda836b6696aa4e687c99c0fcb05da0b3af626f544c32b634af6004ad.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 17"><img src="/assets/9147683bda836b6696aa4e687c99c0fcb05da0b3af626f544c32b634af6004ad.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 17" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/1c116cf704c269c85195e4c7cef945bde337bfd385e25f9b51a40d1543839c3c.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 18"><img src="/assets/1c116cf704c269c85195e4c7cef945bde337bfd385e25f9b51a40d1543839c3c.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 18" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/2ee942abb2c2c4d5d8597924c1fab98057ece1b0f73a2b54d5f83db9c3708845.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 19"><img src="/assets/2ee942abb2c2c4d5d8597924c1fab98057ece1b0f73a2b54d5f83db9c3708845.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 19" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/028d6e6dd0eaf8afc0614c51359071ef8ac3a4ed99a8feb9bc805cb5c5378fb8.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 20"><img src="/assets/028d6e6dd0eaf8afc0614c51359071ef8ac3a4ed99a8feb9bc805cb5c5378fb8.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 20" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/7d0aa8c432f3e8229f1a9a984794bd62dcccd4c7735f46e681f67f0a6ecce6fd.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 21"><img src="/assets/7d0aa8c432f3e8229f1a9a984794bd62dcccd4c7735f46e681f67f0a6ecce6fd.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 21" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/937bb9e1f8a584c31579748aff234fc7a536dacb77518809c7246d2867bc6e0e.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 22"><img src="/assets/937bb9e1f8a584c31579748aff234fc7a536dacb77518809c7246d2867bc6e0e.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 22" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/ff09687d5433f4ef2b110dfe632109a028cf7e2109efb1bf66fb7c583d108fca.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 23"><img src="/assets/ff09687d5433f4ef2b110dfe632109a028cf7e2109efb1bf66fb7c583d108fca.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 23" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/bdf405b2a3acd61dad36c1a1e38bf4be4826731fd05040b1ddab0dc85886601f.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 24"><img src="/assets/bdf405b2a3acd61dad36c1a1e38bf4be4826731fd05040b1ddab0dc85886601f.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 24" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/a7ac6b49e8fa4373e2631121f1a5b1fc5b039f26f843254f14e0df516411d00c.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 25"><img src="/assets/a7ac6b49e8fa4373e2631121f1a5b1fc5b039f26f843254f14e0df516411d00c.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 25" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/9d5592e76ac977cb0fab57b92cccf7eec82194017979587287644174b53e9bd5.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 26"><img src="/assets/9d5592e76ac977cb0fab57b92cccf7eec82194017979587287644174b53e9bd5.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 26" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/f1434272dc613a8fe2f8de6e16ea2853f9fa3693b02d2c9329774a1651b07a3f.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 27"><img src="/assets/f1434272dc613a8fe2f8de6e16ea2853f9fa3693b02d2c9329774a1651b07a3f.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 27" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-        <figure class="restored-photo"><a href="/assets/d610672c00cb29592a1c3d48bbcdbcea7ea84b2e99f967d303d6cca12ad27393.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní snímek 28"><img src="/assets/d610672c00cb29592a1c3d48bbcdbcea7ea84b2e99f967d303d6cca12ad27393.jpg" alt="Obrazový materiál z původního archivu Hlas Dokořán, snímek 28" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
-      </div>
-    </div>
-  </section>
-  <section class="section" aria-labelledby="gallery-full-originals-title">
-    <div class="wrap">
-      <div class="section-heading">
-        <p class="eyebrow">DALŠÍ PŮVODNÍ OBRAZOVÉ MATERIÁLY</p>
-        <h2 id="gallery-full-originals-title">Další archivní snímky v původní kvalitě</h2>
-        <p class="lead">Dalších {photoCount} originálů je uspořádáno podle zdrojové stránky. Vyberte si téma nebo listujte napříč celou galerií.</p>
-      </div>
-      <div class="gallery-originals-groups">
-        {gallerySourceGroups.map((group) => (
-          <details class="gallery-originals-group">
-            <summary>{group.title}{group.partCount > 1 ? ` · část ${group.part}/${group.partCount}` : ''} ({group.assets.length})</summary>
-            <p><a href={`/archiv/?id=${group.recordId}`}>Původní zdrojový záznam</a></p>
-            <div class="restored-photo-grid">
-              {group.assets.map((src, photoIndex) => (
-                <figure class="restored-photo" data-source-record={group.recordId}>
-                  <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Otevřít snímek ${photoIndex+1} ze zdroje ${group.title}`}>
-                    <img src={src} alt={`Obrazový materiál ze zdrojového záznamu ${group.title}, snímek ${photoIndex+1}`} loading="lazy" decoding="async" />
-                  </a>
-                  <figcaption>{group.title}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </details>
-        ))}
-      </div>
+      <nav class="gallery-category-nav" aria-label="Témata galerie">
+        {galleryCategories.map(category => <a class="button button-outline" href={`#galerie-${category.slug}`}>{category.title} · {category.groups.reduce((n, group) => n + group.assets.length, 0)}</a>)}
+      </nav>
+      {galleryCategories.map((category, categoryIndex) => (
+        <section class="gallery-category" id={`galerie-${category.slug}`} aria-labelledby={`galerie-${category.slug}-title`}>
+          <div class="section-heading"><h3 id={`galerie-${category.slug}-title`}>{category.title}</h3><p class="lead">{category.lead}</p></div>
+          <div class="gallery-originals-groups">
+            {category.groups.map((group, groupIndex) => (
+              <details class="gallery-originals-group" open={categoryIndex === 0 && groupIndex === 0}>
+                <summary>{group.title}{group.partCount > 1 ? ` · část ${group.part}/${group.partCount}` : ''} ({group.assets.length})</summary>
+                <p><a href={`/archiv/?id=${group.recordId}`}>Původní zdrojový záznam</a></p>
+                <div class="restored-photo-grid">
+                  {group.assets.map((asset, index) => (
+                    <figure class="restored-photo" data-source-record={group.recordId} data-asset-kind={asset.kind}>
+                      <a href={asset.src} target="_blank" rel="noopener noreferrer" aria-label={`Otevřít snímek ${index + 1} ze zdroje ${group.title}`}><img src={asset.src} alt={`Obrazový materiál ze zdrojového záznamu ${group.title}, snímek ${index + 1}`} loading="lazy" decoding="async" /></a>
+                      <figcaption>{group.title}{asset.sourceIds.length > 1 && <span> · <a class="gallery-additional-source" href={`/archiv/?id=${asset.sourceIds.find(id => id !== group.recordId)}`}>Také v dalším záznamu</a></span>}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   </section>
   <section class="section" aria-labelledby="gallery-albums-title">
@@ -143,7 +110,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
 (() => {
   const box = document.getElementById('gallery-lightbox');
   if (!(box instanceof HTMLDialogElement) || typeof box.showModal !== 'function') return;
-  const photos = Array.from(document.querySelectorAll('.restored-photo a'));
+  const photos = Array.from(document.querySelectorAll('.restored-photo > a'));
   const get = name => box.querySelector('[data-gallery-' + name + ']');
   const img = get('image'), stage = box.querySelector('.lightbox-stage'), zoom = get('zoom');
   let current = 0, trigger = null, startTouch = null;
@@ -186,7 +153,11 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
 <style>
   .restored-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.2rem; }
   .restored-photo { margin: 0; border: 1px solid var(--line, #d8cbb8); border-radius: .85rem; overflow: hidden; background: var(--surface, #fffdfa); }
-  .restored-photo a { display: block; }
+  .restored-photo > a { display: block; }
+  .gallery-additional-source { display:inline; text-decoration:underline; }
+  .gallery-category-nav {display:flex;flex-wrap:wrap;gap:.6rem; margin-bottom:2rem}
+  .gallery-category-nav .button{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+  .gallery-category {margin:3rem 0;scroll-margin-top:2rem} .gallery-category h3{font-size:clamp(1.5rem,3vw,2rem)}
   .restored-photo a:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: -3px; }
   .restored-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #f5f0e7; }
   .restored-photo figcaption { padding: .7rem .9rem; font-size: .9rem; }
