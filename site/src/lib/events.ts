@@ -38,13 +38,12 @@ const pragueClock = new Intl.DateTimeFormat('en-GB', {
 });
 
 function hasValidPragueClock(date: string): boolean {
-  // Retain the existing Z policy; numeric offsets must match the submitted Prague wall clock.
-  if (/Z$/i.test(date)) return true;
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?([+-])(\d{2}):(\d{2})$/.exec(date);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|([+-])(\d{2}):(\d{2}))$/i.exec(date);
   if (!match) return false;
-  const [, year, month, day, hour, minute, seconds = '00', , offsetHour, offsetMinute] = match;
-  if (Number(hour) > 23 || Number(minute) > 59 || Number(seconds) > 59 ||
-      Number(offsetHour) > 23 || Number(offsetMinute) > 59) return false;
+  const [, year, month, day, hour, minute, seconds = '00', zone, , offsetHour, offsetMinute] = match;
+  if (Number(hour) > 23 || Number(minute) > 59 || Number(seconds) > 59) return false;
+  if (/^Z$/i.test(zone)) return true;
+  if (Number(offsetHour) > 23 || Number(offsetMinute) > 59) return false;
   const instant = Date.parse(date);
   if (!Number.isFinite(instant)) return false;
   const parts = Object.fromEntries(pragueClock.formatToParts(new Date(instant))
@@ -53,7 +52,6 @@ function hasValidPragueClock(date: string): boolean {
   return parts.year === year && parts.month === month && parts.day === day &&
     parts.hour === hour && parts.minute === minute && parts.second === seconds;
 }
-
 function isPublishedEvent(value: unknown): value is PublicEvent & { status: 'published' } {
   if (!isRecord(value)) return false;
   const date = value.startAt;
