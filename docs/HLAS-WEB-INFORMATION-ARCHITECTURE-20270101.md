@@ -31,17 +31,18 @@ Na mobilu jednoznačná hierarchie, žádné překrývání; hlavička s logem, 
 - Archiv je odkazovaný z úvodu i patičky. Přidán integrity test snapshotu; testovací příkaz jej zahrnuje.
 - Přidán redakční tematický index se sedmi okruhy a filtrem napojeným na stabilní původní URL; test hlídá úplnost i platnost všech vazeb. Tři záznamy bez názvu mají dohledatelný redakční štítek.
 - Validace časů akcí pokrývá Prague DST gap/fold, nesprávný offset a 24:00. Skip-link míří na focusovatelný main.
+- Porovnání media manifestu G2.34 s privátní Drive složkou 2027-01-01: z 130 unikátních binárních souborů je v ní 48, chybí 82 (35 412 585 bajtů). Záznamy archivu si zatím načítají původní vzdálené URL; nová galerie proto zůstává bez lokálních fotek a videí.
 
 ## Technický postup a akceptace
 1. Ověřit HEAD, pracovní strom, PR #3 a porovnat s Wix/Vercel recovery a případným neodeslaným 73stránkovým buildem; neztratit existující práci.
-2. Zafixovat obsahový inventář 63 URL a manifest 140 identit / 130 unikátních stažených binárních obrázků; převést jen skutečně ověřené originály do trvalého úložiště.
+2. Obsahový inventář 63 URL a manifest 140 identit / 130 unikátních stažených binárních obrázků jsou zafixované. Privátní Drive kopie pokrývají 48/130; před tvrzením o úplné lokální migraci získat zbývajících 82 originálů a ověřit každý SHA-256.
 3. Dopsat bezpečné regresní testy: timezone offset/Prague DST fold/gap, 24:00, sanitizace HTML, odkazy, archivní štítky a fallbacky médií. RED → GREEN → regrese.
 4. Archivní filtr se sedmi tématy byl doplněn; zbývá obsahová kontrola vazeb mezi archivem a aktuálními živými sekcemi.
 5. Cloud browser QA: mobil 375px a desktop 1280px, klávesnice, WCAG 2.1 AA, všechny hlavní cesty a 63 archivních záznamů, nízká frekvence požadavků kvůli Wix 429.
 6. Zákaznický preview bez přihlášení, noindex; ověřit anonymní přístup. Produkce, DNS, Blogger, 301, merge a GitHub-hosted CI bez samostatného souhlasu neměnit.
 
 ## Otevřené rozhodovací body
-Potvrzení aktuálního kontaktu, cen a nabídky; budoucích akcí; autorských práv a souhlasů k fotografiím/nahrávkám; finální produkční platformy; způsobu prezentace původních textů s citlivými wellness tvrzeními. Do vyřešení zachovat archivní zdroj, ale nezveřejňovat neprověřené nové tvrzení jako současnou službu.
+Potvrzení aktuálního kontaktu, cen a nabídky; budoucích akcí; zbývajících 82 originálních obrazových souborů pro plnou lokální migraci; souhlasů zachycených osob; finální produkční platformy; způsobu prezentace původních textů s citlivými wellness tvrzeními. Do vyřešení zachovat archivní zdroj, ale nezveřejňovat neprověřené nové tvrzení jako současnou službu.
 
 ## Evidence
 - PR #3: feature/mon-akirah-public-site-prototype-20261220, head ef129b91fce89a5ec028d29a4d21d1101496c90e při přípravě této větve.
