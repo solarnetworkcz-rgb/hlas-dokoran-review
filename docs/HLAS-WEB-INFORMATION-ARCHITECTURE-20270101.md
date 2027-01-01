@@ -26,7 +26,7 @@ Na mobilu jednoznačná hierarchie, žádné překrývání; hlavička s logem, 
 
 ## Provedeno v oddělené větvi 2027-01-01
 - Přidán samostatný `/archiv/` s vyhledáváním názvů, detailním čtením původního HTML, odkazem na původní záznam a upozorněním na historickou povahu údajů.
-- Veřejný snapshot 63 záznamů byl přenesen do `site/public/archive-content.json`; SHA-256 `93d376a8ac6a5357e4ab12557962d3a52953c0c77d7ad0d582a49f26fd1c6360`, 3,296,021 bajtů, 63 unikátních URL. Soubor je načítán jen na archivní stránce.
+- Veřejný snapshot 63 záznamů zůstává masterem v `site/public/archive-content.json`; SHA-256 `93d376a8ac6a5357e4ab12557962d3a52953c0c77d7ad0d582a49f26fd1c6360`, 3,296,021 bajtů, 63 unikátních URL. Návštěvnický seznam používá kompaktní `archive-index.json`; celý text se načítá až po otevření záznamu z `archive-records/{id}.json`.
 - Původní HTML se v prohlížeči čistí přes tag/atribut allowlist; skripty, styly, formuláře, iframe, SVG a nebezpečné protokoly se odstraňují. Obrázky se načítají lazy bez refereru. Přesná HTML sanitizace vyžaduje ještě browser bezpečnostní QA.
 - Archiv je odkazovaný z úvodu i patičky. Přidán integrity test snapshotu; testovací příkaz jej zahrnuje.
 - Přidán redakční tematický index se sedmi okruhy a filtrem napojeným na stabilní původní URL; test hlídá úplnost i platnost všech vazeb. Tři záznamy bez názvu mají dohledatelný redakční štítek.
@@ -42,7 +42,7 @@ Na mobilu jednoznačná hierarchie, žádné překrývání; hlavička s logem, 
 6. Zákaznický preview bez přihlášení, noindex; ověřit anonymní přístup. Produkce, DNS, Blogger, 301, merge a GitHub-hosted CI bez samostatného souhlasu neměnit.
 
 ## Otevřené rozhodovací body
-Potvrzení aktuálního kontaktu, cen a nabídky; budoucích akcí; zbývajících 82 originálních obrazových souborů pro plnou lokální migraci; souhlasů zachycených osob; finální produkční platformy; způsobu prezentace původních textů s citlivými wellness tvrzeními. Do vyřešení zachovat archivní zdroj, ale nezveřejňovat neprověřené nové tvrzení jako současnou službu.
+Uživatel potvrdil 2027-01-01, že informace na původním webu jsou aktuální pro tuto zakázku a autorka souhlasila s použitím obsahu. Zbývá získat 82 chybějících obrazových binárek pro úplnou lokální mediální migraci (alternativně lze ponechat ověřené původní URL tam, kde zůstávají dostupné), provést technickou přejímku a určit finální produkční platformu.
 
 ## Evidence
 - PR #3: feature/mon-akirah-public-site-prototype-20261220, head ef129b91fce89a5ec028d29a4d21d1101496c90e při přípravě této větve.
