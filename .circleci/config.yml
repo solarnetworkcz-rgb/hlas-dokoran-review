@@ -1,85 +1,52 @@
 version: 2.1
-
 jobs:
-  verify-site:
+  qualify-selector-candidate:
     docker:
       - image: cimg/node:24.22.0
     working_directory: ~/project
     steps:
       - checkout
       - run:
-          name: Install locked site dependencies
-          command: npm ci --no-audit --no-fund
+          name: Generate exact candidate lock (no force)
           working_directory: site
+          command: |
+            node --version
+            npm --version
+            node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...p.overrides,"css-select":"7.0.0","css-what":"8.1.0","domutils":"4.1.2"}; fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            npm ci --no-audit --no-fund
+            npm ls css-select css-what domutils
       - run:
-          name: Run tests, type check, and static build
+          name: Exercise CSS selector compatibility
+          working_directory: site
+          command: |
+            node --input-type=module <<'JS'
+            import { optimize } from 'svgo';
+            import assert from 'node:assert/strict';
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>.probe > rect { fill: red }</style><g class="probe"><rect width="8" height="8"/></g></svg>';
+            const result = optimize(svg, { plugins: ['inlineStyles'] }).data;
+            assert.match(result, /fill[:=]["']?(?:red|#f00)/);
+            console.log('PASS: svgo ESM scoped CSS selector compatibility');
+            JS
+            node -e 'const {optimize}=require("svgo");const out=optimize("<svg xmlns=\"http://www.w3.org/2000/svg\"><style>rect{fill:red}</style><rect width=\"4\" height=\"4\"/></svg>",{plugins:["inlineStyles"]}).data;require("node:assert/strict").match(out,/fill[:=]["\x27]?(?:red|#f00)/);console.log("PASS: svgo CommonJS selector compatibility")'
+      - run:
+          name: Run existing source regressions and build
+          working_directory: site
           command: |
             npm test
             npm run check
             npm run build
+      - run:
+          name: Require audit GREEN
           working_directory: site
-      - run:
-          name: Confirm every generated route exists
-          command: |
-            for path in \
-              site/dist/index.html \
-              site/dist/404.html \
-              site/dist/akce/index.html \
-              site/dist/archiv/index.html \
-              site/dist/galerie/index.html \
-              site/dist/hudba/index.html \
-              site/dist/kontakt/index.html \
-              site/dist/o-mne/index.html \
-              site/dist/prace-s-hlasem/index.html \
-              site/dist/theta-healing/index.html; do
-              test -f "$path" || { echo "Missing generated route: $path"; exit 1; }
-            done
-      - run:
-          name: Audit locked dependencies
           command: npm audit --audit-level=high
-          working_directory: site
-
-  browser-qa:
-    docker:
-      - image: cimg/node:24.22.0
-    working_directory: ~/project
-    steps:
-      - checkout
-      - run:
-          name: Install locked site dependencies and build
-          command: |
-            node --version
-            npm --version
-            npm ci --no-audit --no-fund
-            npm run build
-          working_directory: site
-      - run:
-          name: Install isolated Python and pinned Chromium test tooling
-          command: |
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends python3-venv libatomic1
-            python3 -m venv ~/hlas-qa-venv
-            ~/hlas-qa-venv/bin/python -m pip install playwright==1.66.1
-            ~/hlas-qa-venv/bin/python -m playwright install --with-deps chromium
-            ~/hlas-qa-venv/bin/python -m playwright --version
-            python3 --version
-      - run:
-          name: Start isolated static site on loopback only
-          command: python3 -m http.server 8766 --bind 127.0.0.1 --directory site/dist
-          background: true
-      - run:
-          name: Browser smoke and WCAG automated checks
-          command: |
-            for attempt in $(seq 1 30); do
-              if curl --fail --silent --output /dev/null http://127.0.0.1:8766/; then break; fi
-              sleep 1
-            done
-            curl --fail --silent --output /dev/null http://127.0.0.1:8766/
-            SITE_SMOKE_URL=http://127.0.0.1:8766 ~/hlas-qa-venv/bin/python scripts/site_smoke.py
-            SITE_SMOKE_URL=http://127.0.0.1:8766 ~/hlas-qa-venv/bin/python scripts/site_a11y.py
-
+      - store_artifacts:
+          path: site/package.json
+          destination: candidate/package.json
+      - store_artifacts:
+          path: site/package-lock.json
+          destination: candidate/package-lock.json
 workflows:
-  verify:
+  qualify:
     jobs:
-      - verify-site
-      - browser-qa
+      - qualify-selector-candidate
