@@ -66,10 +66,10 @@ with sync_playwright() as p:
     # including images below the initial viewport, without a remote fallback.
     page.goto(BASE_URL + "/galerie/", wait_until="domcontentloaded")
     images = page.locator(".restored-photo img")
-    if images.count() != 22:
-        raise RuntimeError(f"expected 22 restored originals, got {images.count()}")
+    if images.count() != 28:
+        raise RuntimeError(f"expected 28 restored originals, got {images.count()}")
     refs = images.evaluate_all("images => images.map(img => img.getAttribute('src'))")
-    if len(set(refs)) != 22 or any(not ref or not ref.startswith("/assets/") for ref in refs):
+    if len(set(refs)) != 28 or any(not ref or not ref.startswith("/assets/") for ref in refs):
         raise RuntimeError("restored originals must be unique local assets")
     for image in images.all():
         image.scroll_into_view_if_needed()
@@ -83,7 +83,7 @@ with sync_playwright() as p:
         }""")
         if not decoded:
             raise RuntimeError("a restored original did not decode or its link/alt failed")
-    print("PASS: 22 unique restored local originals decoded; original link and alt verified")
+    print("PASS: 28 unique restored local originals decoded; original link and alt verified")
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     nav = page.get_by_role("navigation", name="Hlavní navigace")
