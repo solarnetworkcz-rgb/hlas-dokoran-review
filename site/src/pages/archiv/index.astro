@@ -26,7 +26,7 @@ import PageIntro from '../../components/PageIntro.astro';
 </BaseLayout>
 
 <script>
-  const dataPath = '/archive-content.json';
+  const dataPath = '/archive-index.json';
   const base = 'https://hlasdokoran.blogspot.com/';
   const allowedTags = new Set([
     'P','DIV','SPAN','B','STRONG','EM','I','U','S','BR','H1','H2','H3','H4','H5','H6',
@@ -46,7 +46,7 @@ import PageIntro from '../../components/PageIntro.astro';
   const error = document.querySelector<HTMLElement>('#archive-error');
   if (!search || !topicSelect || !results || !article || !count || !error) throw new Error('archive-ui-incomplete');
 
-  type ArchiveRecord = { title?: unknown; html?: unknown; url?: unknown; kind?: unknown };
+  type ArchiveRecord = { id?: unknown; title?: unknown; html?: unknown; url?: unknown; topicIds?: unknown; kind?: unknown };
   type ArchiveTopic = { id: string; label: string };
   let records: ArchiveRecord[] = [];
   let topics: ArchiveTopic[] = [];
@@ -155,22 +155,8 @@ import PageIntro from '../../components/PageIntro.astro';
     }
   }
 
-  function showArticle(index: number) {
+  async function showArticle(index: number) {
     const record = records[index];
-    if (!record) {
-      results.hidden = true;
-      article.hidden = false;
-      article.replaceChildren();
-      const back = document.createElement('a');
-      back.className = 'archive-back';
-      back.href = '/archiv/';
-      back.textContent = '← Zpět do archivu';
-      const message = document.createElement('p');
-      message.textContent = 'Tento záznam v archivu není. Vyberte prosím článek ze seznamu.';
-      article.append(back, message);
-      count.textContent = 'Záznam nebyl nalezen.';
-      return;
-    }
     results.hidden = true;
     article.hidden = false;
     article.replaceChildren();
@@ -178,61 +164,86 @@ import PageIntro from '../../components/PageIntro.astro';
     back.className = 'archive-back';
     back.href = '/archiv/';
     back.textContent = '← Zpět do archivu';
-    const title = document.createElement('h2');
-    title.textContent = typeof record.title === 'string' && record.title.trim()
-      ? record.title.trim() : 'Původní záznam bez názvu';
-    const note = document.createElement('aside');
-    note.className = 'archive-notice';
-    note.innerHTML = '<strong>Historický archiv.</strong> Původní termíny, ceny a kontaktní údaje mohou být neaktuální.';
-    const topicLine = document.createElement('p');
-    topicLine.className = 'archive-detail-topics';
-    const labels = (recordTopics.get(typeof record.url === 'string' ? record.url : '') ?? [])
-      .map((id) => topics.find((topic) => topic.id === id)?.label)
-      .filter((label): label is string => Boolean(label));
-    topicLine.textContent = labels.join(' · ');
-    const body = document.createElement('div');
-    body.className = 'archive-body';
-    body.innerHTML = cleanHtml(typeof record.html === 'string' ? record.html : '');
-    article.append(back,title,note);
-    if (labels.length) article.append(topicLine);
-    article.append(body);
-    const href = sourceHref(record.url);
-    if (href) {
-      const source = document.createElement('p');
-      source.className = 'archive-source';
-      const link = document.createElement('a');
-      link.href = href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Otevřít původní zdroj';
-      source.append(link);
-      article.append(source);
+    if (!record) {
+      const message = document.createElement('p');
+      message.textContent = 'Tento záznam v archivu není. Vyberte prosím článek ze seznamu.';
+      article.append(back, message);
+      count.textContent = 'Záznam nebyl nalezen.';
+      return;
     }
-    count.textContent = `Záznam ${index + 1} z ${records.length}`;
+    const titleText = typeof record.title === 'string' && record.title.trim()
+      ? record.title.trim() : 'Původní záznam bez názvu';
+    count.textContent = `Načítám záznam ${index + 1} z ${records.length}…`;
+    const loading = document.createElement('p');
+    loading.textContent = 'Načítám původní text…';
+    article.append(back, loading);
+    try {
+      const response = await fetch(`/archive-records/${index}.json`);
+      if (!response.ok) throw new Error('archive-record-fetch-failed');
+      const payload = await response.json() as {schemaVersion?: number; id?: number; record?: ArchiveRecord};
+      const detail = payload.record;
+      if (payload.schemaVersion !== 1 || payload.id !== index || !detail ||
+          detail.url !== record.url || typeof detail.html !== 'string') {
+        throw new Error('archive-record-shape-invalid');
+      }
+      const title = document.createElement('h2');
+      title.textContent = titleText;
+      const note = document.createElement('aside');
+      note.className = 'archive-notice';
+      note.innerHTML = '<strong>Historický archiv.</strong> Původní termíny, ceny a kontaktní údaje mohou být neaktuální.';
+      const topicLine = document.createElement('p');
+      topicLine.className = 'archive-detail-topics';
+      const labels = (recordTopics.get(typeof record.url === 'string' ? record.url : '') ?? [])
+        .map((id) => topics.find((topic) => topic.id === id)?.label)
+        .filter((label): label is string => Boolean(label));
+      topicLine.textContent = labels.join(' · ');
+      const body = document.createElement('div');
+      body.className = 'archive-body';
+      body.innerHTML = cleanHtml(detail.html);
+      article.replaceChildren(back,title,note);
+      if (labels.length) article.append(topicLine);
+      article.append(body);
+      const href = sourceHref(detail.url);
+      if (href) {
+        const source = document.createElement('p');
+        source.className = 'archive-source';
+        const link = document.createElement('a');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Otevřít původní zdroj';
+        source.append(link);
+        article.append(source);
+      }
+      count.textContent = `Záznam ${index + 1} z ${records.length}`;
+    } catch {
+      const message = document.createElement('p');
+      message.textContent = 'Záznam se nepodařilo načíst. Zkuste to prosím znovu.';
+      article.replaceChildren(back,message);
+      count.textContent = 'Záznam se nepodařilo načíst.';
+    }
   }
 
   search.addEventListener('input', showList);
   topicSelect.addEventListener('change', showList);
-  Promise.all([
-    fetch(dataPath).then((response) => {
-      if (!response.ok) throw new Error('archive-fetch-failed');
-      return response.json();
-    }),
-    fetch('/archive-topics.json').then((response) => {
-      if (!response.ok) throw new Error('archive-topics-fetch-failed');
-      return response.json();
-    }),
-  ]).then(([data, topicData]: [
-    {records?: ArchiveRecord[]},
-    {schemaVersion?: number; topics?: ArchiveTopic[]; records?: Array<{url?: string; topicIds?: string[]}>}
-  ]) => {
-    if (!Array.isArray(data.records) || data.records.length !== 63) throw new Error('archive-shape-invalid');
-    if (topicData.schemaVersion !== 1 || !Array.isArray(topicData.topics) || !Array.isArray(topicData.records)) {
-      throw new Error('archive-topics-shape-invalid');
-    }
+  fetch(dataPath).then((response) => {
+    if (!response.ok) throw new Error('archive-fetch-failed');
+    return response.json();
+  }).then((data: {
+    schemaVersion?: number;
+    recordCount?: number;
+    topics?: ArchiveTopic[];
+    records?: ArchiveRecord[];
+  }) => {
+    if (data.schemaVersion !== 1 || !Array.isArray(data.records) || data.records.length !== 63 ||
+        data.recordCount !== data.records.length) throw new Error('archive-shape-invalid');
+    if (!Array.isArray(data.topics) || data.topics.length !== 7) throw new Error('archive-topics-shape-invalid');
     records = data.records;
-    topics = topicData.topics;
-    recordTopics = new Map<string, string[]>(topicData.records.map((record): [string, string[]] => [record.url ?? '', record.topicIds ?? []]));
+    topics = data.topics;
+    recordTopics = new Map<string, string[]>(records.map((record): [string, string[]] => [
+      typeof record.url === 'string' ? record.url : '',
+      Array.isArray(record.topicIds) ? record.topicIds.filter((id): id is string => typeof id === 'string') : [],
+    ]));
     if (records.some((record) => typeof record.url !== 'string' || !recordTopics.has(record.url))) {
       throw new Error('archive-topics-incomplete');
     }
