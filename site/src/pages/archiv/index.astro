@@ -27,6 +27,7 @@ import PageIntro from '../../components/PageIntro.astro';
 
 <script>
   import { resolveVerifiedArchiveImageSrc } from '../../lib/archive-image-source.ts';
+  import { createArchiveViewGeneration, settleIfCurrent } from '../../lib/archive-view-generation.ts';
   const dataPath = '/archive-index.json';
   const base = 'https://hlasdokoran.blogspot.com/';
   const verifiedOriginalImageAssets = new Map<string, string>([
@@ -76,6 +77,8 @@ import PageIntro from '../../components/PageIntro.astro';
   let records: ArchiveRecord[] = [];
   let topics: ArchiveTopic[] = [];
   let recordTopics = new Map<string, string[]>();
+  let archiveIndexState: 'loading' | 'ready' | 'failed' = 'loading';
+  const archiveView = createArchiveViewGeneration();
 
   function sourceHref(value: unknown): string | null {
     if (typeof value !== 'string') return null;
@@ -166,9 +169,15 @@ import PageIntro from '../../components/PageIntro.astro';
   }
 
   function showList() {
+    archiveView.advance();
     article.hidden = true;
     results.hidden = false;
     results.replaceChildren();
+    if (archiveIndexState === 'loading') {
+      count.textContent = 'Načítám archiv…';
+      return;
+    }
+    if (archiveIndexState === 'failed') return;
     const term = search.value.trim().toLocaleLowerCase('cs-CZ');
     const selectedTopic = topicSelect.value;
     const matches = records.map((record,index) => ({record,index})).filter(({record}) => {
@@ -192,6 +201,7 @@ import PageIntro from '../../components/PageIntro.astro';
   }
 
   async function showArticle(index: number) {
+    const generation = archiveView.advance();
     const record = records[index];
     results.hidden = true;
     article.hidden = false;
@@ -213,55 +223,64 @@ import PageIntro from '../../components/PageIntro.astro';
     const loading = document.createElement('p');
     loading.textContent = 'Načítám původní text…';
     article.append(back, loading);
-    try {
+    const request = (async () => {
       const response = await fetch(`/archive-records/${index}.json`);
       if (!response.ok) throw new Error('archive-record-fetch-failed');
-      const payload = await response.json() as {schemaVersion?: number; id?: number; record?: ArchiveRecord};
-      const detail = payload.record;
-      if (payload.schemaVersion !== 1 || payload.id !== index || !detail ||
-          detail.url !== record.url || typeof detail.html !== 'string') {
-        throw new Error('archive-record-shape-invalid');
-      }
-      const title = document.createElement('h2');
-      title.textContent = titleText;
-      const note = document.createElement('aside');
-      note.className = 'archive-notice';
-      note.innerHTML = '<strong>Historický archiv.</strong> Původní termíny, ceny a kontaktní údaje mohou být neaktuální.';
-      const topicLine = document.createElement('p');
-      topicLine.className = 'archive-detail-topics';
-      const labels = (recordTopics.get(typeof record.url === 'string' ? record.url : '') ?? [])
-        .map((id) => topics.find((topic) => topic.id === id)?.label)
-        .filter((label): label is string => Boolean(label));
-      topicLine.textContent = labels.join(' · ');
-      const body = document.createElement('div');
-      body.className = 'archive-body';
-      body.innerHTML = cleanHtml(detail.html);
-      article.replaceChildren(back,title,note);
-      if (labels.length) article.append(topicLine);
-      article.append(body);
-      const href = sourceHref(detail.url);
-      if (href) {
-        const source = document.createElement('p');
-        source.className = 'archive-source';
-        const link = document.createElement('a');
-        link.href = href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'Otevřít původní zdroj';
-        source.append(link);
-        article.append(source);
-      }
-      count.textContent = `Záznam ${index + 1} z ${records.length}`;
-    } catch {
-      const message = document.createElement('p');
-      message.textContent = 'Záznam se nepodařilo načíst. Zkuste to prosím znovu.';
-      article.replaceChildren(back,message);
-      count.textContent = 'Záznam se nepodařilo načíst.';
-    }
+      return await response.json() as {schemaVersion?: number; id?: number; record?: ArchiveRecord};
+    })();
+    await settleIfCurrent(
+      generation,
+      archiveView.isCurrent,
+      request,
+      (payload) => {
+        const detail = payload.record;
+        if (payload.schemaVersion !== 1 || payload.id !== index || !detail ||
+            detail.url !== record.url || typeof detail.html !== 'string') {
+          throw new Error('archive-record-shape-invalid');
+        }
+        const title = document.createElement('h2');
+        title.textContent = titleText;
+        const note = document.createElement('aside');
+        note.className = 'archive-notice';
+        note.innerHTML = '<strong>Historický archiv.</strong> Původní termíny, ceny a kontaktní údaje mohou být neaktuální.';
+        const topicLine = document.createElement('p');
+        topicLine.className = 'archive-detail-topics';
+        const labels = (recordTopics.get(typeof record.url === 'string' ? record.url : '') ?? [])
+          .map((id) => topics.find((topic) => topic.id === id)?.label)
+          .filter((label): label is string => Boolean(label));
+        topicLine.textContent = labels.join(' · ');
+        const body = document.createElement('div');
+        body.className = 'archive-body';
+        body.innerHTML = cleanHtml(detail.html);
+        article.replaceChildren(back,title,note);
+        if (labels.length) article.append(topicLine);
+        article.append(body);
+        const href = sourceHref(detail.url);
+        if (href) {
+          const source = document.createElement('p');
+          source.className = 'archive-source';
+          const link = document.createElement('a');
+          link.href = href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Otevřít původní zdroj';
+          source.append(link);
+          article.append(source);
+        }
+        count.textContent = `Záznam ${index + 1} z ${records.length}`;
+      },
+      () => {
+        const message = document.createElement('p');
+        message.textContent = 'Záznam se nepodařilo načíst. Zkuste to prosím znovu.';
+        article.replaceChildren(back,message);
+        count.textContent = 'Záznam se nepodařilo načíst.';
+      },
+    );
   }
 
   search.addEventListener('input', showList);
   topicSelect.addEventListener('change', showList);
+  const initialViewGeneration = archiveView.current();
   fetch(dataPath).then((response) => {
     if (!response.ok) throw new Error('archive-fetch-failed');
     return response.json();
@@ -283,6 +302,7 @@ import PageIntro from '../../components/PageIntro.astro';
     if (records.some((record) => typeof record.url !== 'string' || !recordTopics.has(record.url))) {
       throw new Error('archive-topics-incomplete');
     }
+    archiveIndexState = 'ready';
     for (const topic of topics) {
       const option = document.createElement('option');
       option.value = topic.id;
@@ -290,9 +310,10 @@ import PageIntro from '../../components/PageIntro.astro';
       topicSelect.append(option);
     }
     const indexParam = new URLSearchParams(location.search).get('id');
-    if (indexParam !== null && /^\d+$/.test(indexParam)) showArticle(Number(indexParam));
+    if (indexParam !== null && /^\d+$/.test(indexParam) && archiveView.isCurrent(initialViewGeneration)) showArticle(Number(indexParam));
     else showList();
   }).catch(() => {
+    archiveIndexState = 'failed';
     count.textContent = '';
     error.hidden = false;
   });
