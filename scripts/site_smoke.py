@@ -142,6 +142,6 @@ with sync_playwright() as p:
     browser.close()
 
 print(
-    f"PASS: nine routes, {len(local_targets)} local links/assets, {len(fragment_targets)} deep links, "
+    f"PASS: ten routes, {len(local_targets)} local links/assets, {len(fragment_targets)} deep links, "
     "headings, navigation, keyboard, noindex, three persistent themes at 320px, and no browser errors"
 )
