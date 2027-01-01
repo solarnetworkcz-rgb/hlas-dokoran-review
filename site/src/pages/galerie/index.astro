@@ -2,8 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { sourceLinks } from '../../content/site';
-import { fullSizeOriginals } from '../../content/full-size-originals';
-const fullSizeGroups = Array.from({ length: Math.ceil(fullSizeOriginals.length / 12) }, (_, index) => fullSizeOriginals.slice(index * 12, (index + 1) * 12));
+import { gallerySourceGroups } from '../../content/gallery-source-groups';
+import RelatedArchiveContent from '../../components/RelatedArchiveContent.astro';
+const photoCount = gallerySourceGroups.reduce((count, group) => count + group.assets.length, 0);
 ---
 
 <BaseLayout title="Galerie" active="/galerie/" description="Původní fotoreportáže z koncertů, koledování a muzikoterapeutických setkání Mon Akirah.">
@@ -17,7 +18,7 @@ const fullSizeGroups = Array.from({ length: Math.ceil(fullSizeOriginals.length /
       <div class="section-heading">
         <p class="eyebrow">OBNOVENÉ ORIGINÁLY</p>
         <h2 id="gallery-photos-title">Fotografie z archivu</h2>
-        <p class="lead">Dvacet osm ověřených původních snímků z archivu Hlas Dokořán. Další archivní obrazové materiály postupně doplňujeme; popisy konkrétních událostí připojíme až po jejich spolehlivém přiřazení.</p>
+        <p class="lead">Kliknutím na fotografii otevřete velký prohlížeč. Mezi všemi 119 snímky můžete listovat šipkami, klávesnicí nebo dotykem. Původní soubor zobrazíte bez zmenšení.</p>
       </div>
       <div class="restored-photo-grid">
         <figure class="restored-photo"><a href="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii 1"><img src="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 1" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
@@ -56,24 +57,22 @@ const fullSizeGroups = Array.from({ length: Math.ceil(fullSizeOriginals.length /
       <div class="section-heading">
         <p class="eyebrow">DALŠÍ PŮVODNÍ OBRAZOVÉ MATERIÁLY</p>
         <h2 id="gallery-full-originals-title">Další archivní snímky v původní kvalitě</h2>
-        <p class="lead">Dalších {fullSizeOriginals.length} originálů je rozděleno do menších skupin. Otevřete tu, kterou si chcete prohlédnout.</p>
+        <p class="lead">Dalších {photoCount} originálů je uspořádáno podle zdrojové stránky. Vyberte si téma nebo listujte napříč celou galerií.</p>
       </div>
       <div class="gallery-originals-groups">
-        {fullSizeGroups.map((photos, groupIndex) => (
+        {gallerySourceGroups.map((group) => (
           <details class="gallery-originals-group">
-            <summary>Snímky {29 + groupIndex * 12}–{28 + groupIndex * 12 + photos.length}</summary>
+            <summary>{group.title}{group.partCount > 1 ? ` · část ${group.part}/${group.partCount}` : ''} ({group.assets.length})</summary>
+            <p><a href={`/archiv/?id=${group.recordId}`}>Původní zdrojový záznam</a></p>
             <div class="restored-photo-grid">
-              {photos.map((src, photoIndex) => {
-                const number = 29 + groupIndex * 12 + photoIndex;
-                return (
-                  <figure class="restored-photo">
-                    <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Otevřít archivní snímek ${number}`}>
-                      <img src={src} alt={`Obrazový materiál z původního archivu Hlas Dokořán, snímek ${number}`} loading="lazy" decoding="async" />
-                    </a>
-                    <figcaption>Původní archiv Hlas Dokořán</figcaption>
-                  </figure>
-                );
-              })}
+              {group.assets.map((src, photoIndex) => (
+                <figure class="restored-photo" data-source-record={group.recordId}>
+                  <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Otevřít snímek ${photoIndex+1} ze zdroje ${group.title}`}>
+                    <img src={src} alt={`Obrazový materiál ze zdrojového záznamu ${group.title}, snímek ${photoIndex+1}`} loading="lazy" decoding="async" />
+                  </a>
+                  <figcaption>{group.title}</figcaption>
+                </figure>
+              ))}
             </div>
           </details>
         ))}
@@ -120,10 +119,72 @@ const fullSizeGroups = Array.from({ length: Math.ceil(fullSizeOriginals.length /
       <p class="section-note"><a class="text-link" href={sourceLinks.gallery}>Otevřít původní stránku galerie <span class="link-arrow" aria-hidden="true"></span></a></p>
     </div>
   </section>
+  <RelatedArchiveContent route="/galerie/" />
+  <dialog id="gallery-lightbox" aria-labelledby="gallery-lightbox-title">
+    <div class="lightbox-header">
+      <h2 id="gallery-lightbox-title">Fotogalerie</h2>
+      <button type="button" data-gallery-close aria-label="Zavřít prohlížeč">×</button>
+    </div>
+    <div class="lightbox-stage">
+      <img data-gallery-image src="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg" alt="" />
+    </div>
+    <p class="lightbox-caption" data-gallery-caption></p>
+    <p class="lightbox-status"><span data-gallery-count aria-live="polite"></span> · <span data-gallery-resolution></span></p>
+    <div class="lightbox-controls">
+      <button type="button" data-gallery-prev aria-label="Předchozí snímek">← Předchozí</button>
+      <button type="button" data-gallery-next aria-label="Další snímek">Další →</button>
+      <button type="button" data-gallery-zoom aria-pressed="false">Plná velikost</button>
+      <a data-gallery-original href="/galerie/" target="_blank" rel="noopener noreferrer">Originál ↗</a>
+      <a data-gallery-source href="/archiv/" hidden>Zdrojový text</a>
+    </div>
+  </dialog>
 </BaseLayout>
+<script is:inline>
+(() => {
+  const box = document.getElementById('gallery-lightbox');
+  if (!(box instanceof HTMLDialogElement) || typeof box.showModal !== 'function') return;
+  const photos = Array.from(document.querySelectorAll('.restored-photo a'));
+  const get = name => box.querySelector('[data-gallery-' + name + ']');
+  const img = get('image'), stage = box.querySelector('.lightbox-stage'), zoom = get('zoom');
+  let current = 0, trigger = null, startTouch = null;
+  function paint(index) {
+    current = (index + photos.length) % photos.length;
+    const link = photos[current], thumb = link.querySelector('img'), figure = link.closest('figure');
+    zoom.setAttribute('aria-pressed','false'); zoom.textContent = 'Plná velikost';
+    stage.classList.remove('is-zoomed'); stage.scrollTop = 0; stage.scrollLeft = 0;
+    img.alt = thumb.alt; get('resolution').textContent = 'Načítám rozlišení…';
+    img.src = link.getAttribute('href');
+    get('caption').textContent = figure.querySelector('figcaption').textContent;
+    get('count').textContent = (current+1) + ' / ' + photos.length;
+    get('original').href = link.href;
+    const source = figure.dataset.sourceRecord;
+    get('source').hidden = source === undefined;
+    if (source !== undefined) get('source').href = '/archiv/?id=' + source;
+    if (img.complete && img.naturalWidth) dimensions();
+  }
+  function dimensions() { get('resolution').textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' px'; }
+  img.addEventListener('load', dimensions);
+  img.addEventListener('error', () => {get('resolution').textContent='Snímek se nepodařilo načíst';});
+  photos.forEach((link,index)=>link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0) return;
+    event.preventDefault(); trigger=link; paint(index); box.showModal(); get('close').focus();
+  }));
+  get('next').addEventListener('click',()=>paint(current+1));
+  get('prev').addEventListener('click',()=>paint(current-1));
+  get('close').addEventListener('click',()=>box.close());
+  zoom.addEventListener('click',()=>{const enlarged=stage.classList.toggle('is-zoomed');zoom.setAttribute('aria-pressed',String(enlarged));zoom.textContent=enlarged?'Přizpůsobit oknu':'Plná velikost';});
+  box.addEventListener('keydown',event=>{
+    const moves={ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:photos.length-1};
+    if(Object.hasOwn(moves,event.key)&&!stage.classList.contains('is-zoomed')){event.preventDefault();paint(moves[event.key]);}
+  });
+  stage.addEventListener('touchstart',event=>{startTouch=event.touches.length===1&&!stage.classList.contains('is-zoomed')?[event.touches[0].clientX,event.touches[0].clientY]:null;},{passive:true});
+  stage.addEventListener('touchend',event=>{if(startTouch&&event.changedTouches.length===1){const touch=event.changedTouches[0],dx=touch.clientX-startTouch[0],dy=touch.clientY-startTouch[1];if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)paint(current+(dx<0?1:-1));}startTouch=null;},{passive:true});
+  box.addEventListener('close',()=>{if(trigger) trigger.focus();startTouch=null;});
+})();
+</script>
 
 <style>
-  .restored-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.2rem; }
+  .restored-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.2rem; }
   .restored-photo { margin: 0; border: 1px solid var(--line, #d8cbb8); border-radius: .85rem; overflow: hidden; background: var(--surface, #fffdfa); }
   .restored-photo a { display: block; }
   .restored-photo a:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: -3px; }
@@ -134,4 +195,17 @@ const fullSizeGroups = Array.from({ length: Math.ceil(fullSizeOriginals.length /
   .gallery-originals-group summary { cursor: pointer; min-height: 44px; padding: .6rem 0; font-weight: 600; }
   .gallery-originals-group summary:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: 3px; }
   .gallery-originals-group .restored-photo-grid { margin-top: .8rem; }
+  #gallery-lightbox{box-sizing:border-box;width:min(96vw,1200px);max-width:96vw;height:auto;max-height:95dvh;padding:clamp(.65rem,2vw,1.2rem);border:1px solid #827580;border-radius:1rem;background:#fffdfa;color:#29232a;overflow:auto}
+  #gallery-lightbox::backdrop{background:rgba(20,15,23,.85)}
+  .lightbox-header{display:flex;justify-content:space-between;align-items:center;gap:1rem}.lightbox-header h2{margin:0;font-size:1.3rem;color:inherit}
+  .lightbox-stage{height:min(67dvh,800px);overflow:auto;background:#201c21;display:grid;place-items:center;margin:.5rem 0;border-radius:.5rem;touch-action:pan-y pinch-zoom}
+  .lightbox-stage img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;display:block;min-width:0;min-height:0}
+  .lightbox-stage.is-zoomed{display:block;touch-action:auto}.lightbox-stage.is-zoomed img{max-width:none;max-height:none;width:auto;height:auto}
+  .lightbox-caption,.lightbox-status{margin:.25rem 0;color:inherit;overflow-wrap:anywhere;font-size:.95rem}
+  .lightbox-controls{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+  #gallery-lightbox button,#gallery-lightbox a{font:inherit;min-height:44px;background:#fffdfa;color:#29232a;border:1px solid #827580;border-radius:.5rem;padding:.45rem .7rem;cursor:pointer}
+  #gallery-lightbox a{display:inline-flex;align-items:center;text-decoration:underline} #gallery-lightbox a[hidden]{display:none}
+  #gallery-lightbox button:focus-visible,#gallery-lightbox a:focus-visible{outline:3px solid #67445d;outline-offset:2px}
+  @media(max-width:600px){.lightbox-stage{height:48dvh}.lightbox-controls>*{flex:1 1 auto;text-align:center;justify-content:center}}
+
 </style>

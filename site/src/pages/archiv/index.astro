@@ -1,4 +1,5 @@
 ---
+import RelatedArchiveContent from '../../components/RelatedArchiveContent.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
 ---
@@ -23,6 +24,7 @@ import PageIntro from '../../components/PageIntro.astro';
       <p id="archive-error" class="archive-error" role="alert" hidden>Archiv se nepodařilo načíst. Zkuste to prosím později.</p>
     </div>
   </section>
+  <RelatedArchiveContent route="/archiv/" />
 </BaseLayout>
 
 <script>

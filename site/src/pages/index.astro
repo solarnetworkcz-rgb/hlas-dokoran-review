@@ -1,8 +1,8 @@
 ---
+import RelatedArchiveContent from '../components/RelatedArchiveContent.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OfferCard from '../components/OfferCard.astro';
 import Notice from '../components/Notice.astro';
-import VoiceMark from '../components/VoiceMark.astro';
 import { offers, publicEmail, sourceLinks } from '../content/site';
 import { partitionPublishedEvents } from '../lib/events';
 import eventData from '../../../prototype/content/events.json';
@@ -26,7 +26,7 @@ const { upcoming } = partitionPublishedEvents(eventData);
           <a class="button button-outline" href="/hudba/">Hudba a koncerty</a>
         </div>
       </div>
-      <VoiceMark className="hero-art" />
+      <figure class="home-original-photo"><img src="/assets/59914320f3c6410c2f1281c631bae795ca4c0092ba8d7d712ab50c5fb395a50c.jpg" width="1024" height="683" alt="Skupina lidí při společném setkání v sále" fetchpriority="high" /><figcaption>Fotografie z původní stránky O mně</figcaption></figure>
     </section>
 
     <section class="section offer-section" aria-labelledby="offers-title">
@@ -133,4 +133,11 @@ const { upcoming } = partitionPublishedEvents(eventData);
       </div>
     </div>
   </section>
+  <RelatedArchiveContent route="/" />
 </BaseLayout>
+
+<style>
+.home-hero {grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem)}
+.home-original-photo{margin:0;min-width:0;align-self:center}.home-original-photo img{width:100%;height:auto;display:block;border-radius:var(--radius-hero);object-fit:contain}.home-original-photo figcaption{font-size:.85rem;margin:.5rem 0 0;color:inherit}
+@media(max-width:760px){.home-hero{grid-template-columns:1fr}.home-original-photo img{max-height:400px}}
+</style>

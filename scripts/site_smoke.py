@@ -86,8 +86,8 @@ with sync_playwright() as p:
     print("PASS: 28 unique restored local originals decoded; original link and alt verified")
     groups = page.locator(".gallery-originals-group")
     all_restored = page.locator(".restored-photo img")
-    if groups.count() != 8 or all_restored.count() != 119:
-        raise RuntimeError("expected 8 groups with a total of 119 verified originals")
+    if groups.count() != 17 or all_restored.count() != 119:
+        raise RuntimeError("expected 17 groups with a total of 119 verified originals")
     all_refs = all_restored.evaluate_all("images => images.map(img => img.getAttribute('src'))")
     if len(set(all_refs)) != 119 or any(not ref or not ref.startswith("/assets/") for ref in all_refs):
         raise RuntimeError("all restored assets must be unique local sources")
@@ -116,22 +116,33 @@ with sync_playwright() as p:
         raise RuntimeError("opened full-size gallery group overflows at 320px")
     first_group.locator("summary").click()
     page.set_viewport_size({"width": 1280, "height": 900})
-    print("PASS: 91 additional verified full-size originals decoded in 8 expandable groups, 119 unique local originals total; mobile group fits")
+    print("PASS: 91 additional verified full-size originals decoded in 17 expandable groups, 119 unique local originals total; mobile group fits")
+
+    page.locator(".restored-photo a").first.click()
+    dialog = page.locator("#gallery-lightbox")
+    dialog.wait_for(state="visible")
+    assert dialog.locator("[data-gallery-image]").evaluate("async img => {await img.decode(); return img.naturalWidth > 0 && img.naturalHeight > 0}")
+    assert "px" in dialog.locator("[data-gallery-resolution]").inner_text()
+    dialog.locator("[data-gallery-zoom]").click()
+    assert dialog.locator("[data-gallery-zoom]").get_attribute("aria-pressed") == "true"
+    dialog.locator("[data-gallery-zoom]").click()
+    assert dialog.locator("[data-gallery-zoom]").get_attribute("aria-pressed") == "false"
+    dialog.locator("[data-gallery-close]").click()
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     nav = page.get_by_role("navigation", name="Hlavní navigace")
     primary_links = nav.locator(":scope > a")
-    assert primary_links.count() == 5, "primary navigation must remain five direct links"
+    assert primary_links.count() == 6, "primary navigation must include six direct links"
     nav_targets = primary_links.evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
-    assert nav_targets == ["/o-mne/", "/prace-s-hlasem/", "/akce/", "/hudba/", "/kontakt/"], f"navigation route mismatch: {nav_targets}"
+    assert nav_targets == ["/o-mne/", "/prace-s-hlasem/", "/akce/", "/hudba/", "/galerie/", "/kontakt/"], f"navigation route mismatch: {nav_targets}"
     secondary = nav.locator("details.main-nav-more")
     assert secondary.count() == 1, "secondary navigation disclosure must exist once"
     assert secondary.locator("summary").inner_text().strip() == "Další"
     secondary_targets = secondary.locator("ul a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
-    assert secondary_targets == ["/galerie/", "/archiv/", "/theta-healing/"], f"secondary route mismatch: {secondary_targets}"
+    assert secondary_targets == ["/archiv/", "/theta-healing/"], f"secondary route mismatch: {secondary_targets}"
     assert not secondary.evaluate("element => element.open"), "secondary navigation starts collapsed on a primary route"
     summary = secondary.locator("summary")
-    nav.locator(":scope > a").nth(4).focus()
+    nav.locator(":scope > a").nth(5).focus()
     page.keyboard.press("Tab")
     assert summary.evaluate("element => element === document.activeElement"), "Tab must reach the secondary disclosure"
     assert summary.evaluate("element => element.matches(':focus-visible')"), "secondary disclosure must show keyboard focus"

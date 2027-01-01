@@ -92,11 +92,11 @@ export const navigation = [
   { href: '/prace-s-hlasem/', label: 'Práce s hlasem' },
   { href: '/akce/', label: 'Akce' },
   { href: '/hudba/', label: 'Hudba' },
+  { href: '/galerie/', label: 'Galerie' },
   { href: '/kontakt/', label: 'Kontakt' },
 ];
 
 export const secondaryNavigation = [
-  { href: '/galerie/', label: 'Galerie' },
   { href: '/archiv/', label: 'Archiv původních textů' },
   { href: '/theta-healing/', label: 'Theta Healing' },
 ];
