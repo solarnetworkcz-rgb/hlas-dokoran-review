@@ -24,11 +24,18 @@ Akce: stable id, title, ISO local date-time with explicit offset, timezone Europ
 ## Kompozice a UX
 Na mobilu jednoznačná hierarchie, žádné překrývání; hlavička s logem, viditelnou navigací nebo přístupným mobilním menu; jeden primární CTA na sekci. Zpřístupnit skip-link, viditelný focus, aria-current, správné heading hierarchy, alt texty, redukovaný pohyb. Příběh a vizuály mají sloužit orientaci, nikoliv zastírat chybějící obsah. Styl: klidná krémová základna, teplé akcenty, čitelné nadpisy a velkorysé fotografie; konečnou variantu vybrat až po srovnání existujících tří stylů a reálných médií.
 
+## Provedeno v oddělené větvi 2027-01-01
+- Přidán samostatný `/archiv/` s vyhledáváním názvů, detailním čtením původního HTML, odkazem na původní záznam a upozorněním na historickou povahu údajů.
+- Veřejný snapshot 63 záznamů byl přenesen do `site/public/archive-content.json`; SHA-256 `93d376a8ac6a5357e4ab12557962d3a52953c0c77d7ad0d582a49f26fd1c6360`, 3,296,021 bajtů, 63 unikátních URL. Soubor je načítán jen na archivní stránce.
+- Původní HTML se v prohlížeči čistí přes tag/atribut allowlist; skripty, styly, formuláře, iframe, SVG a nebezpečné protokoly se odstraňují. Obrázky se načítají lazy bez refereru. Přesná HTML sanitizace vyžaduje ještě browser bezpečnostní QA.
+- Archiv je odkazovaný z úvodu i patičky. Přidán integrity test snapshotu; testovací příkaz jej zahrnuje.
+- Validace časů akcí pokrývá Prague DST gap/fold, nesprávný offset a 24:00. Skip-link míří na focusovatelný main.
+
 ## Technický postup a akceptace
 1. Ověřit HEAD, pracovní strom, PR #3 a porovnat s Wix/Vercel recovery a případným neodeslaným 73stránkovým buildem; neztratit existující práci.
 2. Zafixovat obsahový inventář 63 URL a manifest 140 identit / 130 unikátních stažených binárních obrázků; převést jen skutečně ověřené originály do trvalého úložiště.
 3. Dopsat bezpečné regresní testy: timezone offset/Prague DST fold/gap, 24:00, sanitizace HTML, odkazy, archivní štítky a fallbacky médií. RED → GREEN → regrese.
-4. Implementovat archiv jako samostatnou route, strukturovaná metadata a tematické vazby; zachovat původní texty a veřejné zdrojové odkazy.
+4. Doplnit archivní témata a vazby z 63 záznamů na živé sekce; do té doby zůstává archiv bez tématických filtrů.
 5. Cloud browser QA: mobil 375px a desktop 1280px, klávesnice, WCAG 2.1 AA, všechny hlavní cesty a 63 archivních záznamů, nízká frekvence požadavků kvůli Wix 429.
 6. Zákaznický preview bez přihlášení, noindex; ověřit anonymní přístup. Produkce, DNS, Blogger, 301, merge a GitHub-hosted CI bez samostatného souhlasu neměnit.
 
