@@ -11,7 +11,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
   <PageIntro
     eyebrow="FOTOGRAFIE A ZÁZNAMY"
     title="Galerie"
-    lead="Fotoreportáže zachované na původním webu Hlas Dokořán. Každý záznam nese datum a odkazuje na původní album."
+    lead="Původní obrazové materiály Hlasu Dokořán. Snímky jsou doplněny zdrojovými záznamy tam, kde je možné je spolehlivě přiřadit."
   />
   <section class="section" aria-labelledby="gallery-photos-title">
     <div class="wrap">
@@ -133,7 +133,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
     <div class="lightbox-controls">
       <button type="button" data-gallery-prev aria-label="Předchozí snímek">← Předchozí</button>
       <button type="button" data-gallery-next aria-label="Další snímek">Další →</button>
-      <button type="button" data-gallery-zoom aria-pressed="false">Plná velikost</button>
+      <button type="button" data-gallery-zoom aria-pressed="false">1 : 1</button>
       <a data-gallery-original href="/galerie/" target="_blank" rel="noopener noreferrer">Originál ↗</a>
       <a data-gallery-source href="/archiv/" hidden>Zdrojový text</a>
     </div>
@@ -150,7 +150,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
   function paint(index) {
     current = (index + photos.length) % photos.length;
     const link = photos[current], thumb = link.querySelector('img'), figure = link.closest('figure');
-    zoom.setAttribute('aria-pressed','false'); zoom.textContent = 'Plná velikost';
+    zoom.setAttribute('aria-pressed','false'); zoom.textContent = '1 : 1';
     stage.classList.remove('is-zoomed'); stage.scrollTop = 0; stage.scrollLeft = 0;
     img.alt = thumb.alt; get('resolution').textContent = 'Načítám rozlišení…';
     img.src = link.getAttribute('href');
@@ -162,7 +162,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
     if (source !== undefined) get('source').href = '/archiv/?id=' + source;
     if (img.complete && img.naturalWidth) dimensions();
   }
-  function dimensions() { get('resolution').textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' px'; }
+  function dimensions() { get('resolution').textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' px' + (Math.max(img.naturalWidth,img.naturalHeight)<640?' · menší původní snímek':''); }
   img.addEventListener('load', dimensions);
   img.addEventListener('error', () => {get('resolution').textContent='Snímek se nepodařilo načíst';});
   photos.forEach((link,index)=>link.addEventListener('click',event=>{
@@ -172,7 +172,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
   get('next').addEventListener('click',()=>paint(current+1));
   get('prev').addEventListener('click',()=>paint(current-1));
   get('close').addEventListener('click',()=>box.close());
-  zoom.addEventListener('click',()=>{const enlarged=stage.classList.toggle('is-zoomed');zoom.setAttribute('aria-pressed',String(enlarged));zoom.textContent=enlarged?'Přizpůsobit oknu':'Plná velikost';});
+  zoom.addEventListener('click',()=>{const enlarged=stage.classList.toggle('is-zoomed');zoom.setAttribute('aria-pressed',String(enlarged));zoom.textContent=enlarged?'Přizpůsobit oknu':'1 : 1';});
   box.addEventListener('keydown',event=>{
     const moves={ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:photos.length-1};
     if(Object.hasOwn(moves,event.key)&&!stage.classList.contains('is-zoomed')){event.preventDefault();paint(moves[event.key]);}
@@ -199,7 +199,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
   #gallery-lightbox::backdrop{background:rgba(20,15,23,.85)}
   .lightbox-header{display:flex;justify-content:space-between;align-items:center;gap:1rem}.lightbox-header h2{margin:0;font-size:1.3rem;color:inherit}
   .lightbox-stage{height:min(67dvh,800px);overflow:auto;background:#201c21;display:grid;place-items:center;margin:.5rem 0;border-radius:.5rem;touch-action:pan-y pinch-zoom}
-  .lightbox-stage img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;display:block;min-width:0;min-height:0}
+  .lightbox-stage img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;min-width:0;min-height:0}
   .lightbox-stage.is-zoomed{display:block;touch-action:auto}.lightbox-stage.is-zoomed img{max-width:none;max-height:none;width:auto;height:auto}
   .lightbox-caption,.lightbox-status{margin:.25rem 0;color:inherit;overflow-wrap:anywhere;font-size:.95rem}
   .lightbox-controls{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}

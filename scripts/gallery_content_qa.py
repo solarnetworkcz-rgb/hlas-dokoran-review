@@ -23,6 +23,8 @@ with sync_playwright() as p:
     dialog = page.locator("#gallery-lightbox")
     dialog.wait_for(state="visible")
     assert dialog.locator("[data-gallery-count]").inner_text() == "1 / 119"
+    assert dialog.locator("[data-gallery-image]").evaluate("async img => {await img.decode(); return img.getBoundingClientRect().height > img.naturalHeight && img.getBoundingClientRect().height > 400}")
+    assert "menší původní snímek" in dialog.locator("[data-gallery-resolution]").inner_text()
     assert dialog.locator("[data-gallery-original]").get_attribute("href") == photos.first.get_attribute("href")
     page.keyboard.press("ArrowRight")
     assert dialog.locator("[data-gallery-count]").inner_text() == "2 / 119"
