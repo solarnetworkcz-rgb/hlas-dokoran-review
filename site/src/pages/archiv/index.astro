@@ -12,6 +12,10 @@ import PageIntro from '../../components/PageIntro.astro';
       <div class="archive-controls">
         <label for="archive-query">Hledat v názvech článků</label>
         <input id="archive-query" type="search" autocomplete="off" placeholder="Například koncert, hlas nebo kurz" />
+        <label for="archive-topic">Zobrazit téma</label>
+        <select id="archive-topic">
+          <option value="">Všechna témata</option>
+        </select>
         <p id="archive-count" class="archive-count" aria-live="polite">Načítám archiv…</p>
       </div>
       <div id="archive-results" class="archive-grid"></div>
@@ -35,14 +39,18 @@ import PageIntro from '../../components/PageIntro.astro';
   ]);
   const allowedAttributes = new Set(['href','src','alt','title','width','height','colspan','rowspan']);
   const search = document.querySelector<HTMLInputElement>('#archive-query');
+  const topicSelect = document.querySelector<HTMLSelectElement>('#archive-topic');
   const results = document.querySelector<HTMLDivElement>('#archive-results');
   const article = document.querySelector<HTMLElement>('#archive-article');
   const count = document.querySelector<HTMLElement>('#archive-count');
   const error = document.querySelector<HTMLElement>('#archive-error');
-  if (!search || !results || !article || !count || !error) throw new Error('archive-ui-incomplete');
+  if (!search || !topicSelect || !results || !article || !count || !error) throw new Error('archive-ui-incomplete');
 
   type ArchiveRecord = { title?: unknown; html?: unknown; url?: unknown; kind?: unknown };
+  type ArchiveTopic = { id: string; label: string };
   let records: ArchiveRecord[] = [];
+  let topics: ArchiveTopic[] = [];
+  let recordTopics = new Map<string, string[]>();
 
   function sourceHref(value: unknown): string | null {
     if (typeof value !== 'string') return null;
@@ -107,7 +115,17 @@ import PageIntro from '../../components/PageIntro.astro';
       ? record.title.trim() : 'Původní záznam bez názvu';
     const label = document.createElement('span');
     label.textContent = 'Otevřít původní text';
-    link.append(heading, label);
+    const topicList = document.createElement('span');
+    topicList.className = 'archive-topic-list';
+    for (const id of recordTopics.get(typeof record.url === 'string' ? record.url : '') ?? []) {
+      const topic = topics.find((item) => item.id === id);
+      if (!topic) continue;
+      const chip = document.createElement('span');
+      chip.className = 'archive-topic';
+      chip.textContent = topic.label;
+      topicList.append(chip);
+    }
+    link.append(heading, topicList, label);
     return link;
   }
 
@@ -116,14 +134,18 @@ import PageIntro from '../../components/PageIntro.astro';
     results.hidden = false;
     results.replaceChildren();
     const term = search.value.trim().toLocaleLowerCase('cs-CZ');
+    const selectedTopic = topicSelect.value;
     const matches = records.map((record,index) => ({record,index})).filter(({record}) => {
       const title = typeof record.title === 'string' && record.title.trim()
         ? record.title.trim() : 'Původní záznam bez názvu';
-      return title.toLocaleLowerCase('cs-CZ').includes(term);
+      const titleMatches = title.toLocaleLowerCase('cs-CZ').includes(term);
+      const recordUrl = typeof record.url === 'string' ? record.url : '';
+      const topicMatches = !selectedTopic || recordTopics.get(recordUrl)?.includes(selectedTopic);
+      return titleMatches && topicMatches;
     });
     for (const {record,index} of matches) results.append(makeCard(record,index));
-    count.textContent = term
-      ? `${matches.length} z ${records.length} článků`
+    count.textContent = term || selectedTopic
+      ? `${matches.length} z ${records.length} původních záznamů`
       : `${records.length} původních záznamů`;
     if (!matches.length) {
       const empty = document.createElement('p');
@@ -162,10 +184,18 @@ import PageIntro from '../../components/PageIntro.astro';
     const note = document.createElement('aside');
     note.className = 'archive-notice';
     note.innerHTML = '<strong>Historický archiv.</strong> Původní termíny, ceny a kontaktní údaje mohou být neaktuální.';
+    const topicLine = document.createElement('p');
+    topicLine.className = 'archive-detail-topics';
+    const labels = (recordTopics.get(typeof record.url === 'string' ? record.url : '') ?? [])
+      .map((id) => topics.find((topic) => topic.id === id)?.label)
+      .filter((label): label is string => Boolean(label));
+    topicLine.textContent = labels.join(' · ');
     const body = document.createElement('div');
     body.className = 'archive-body';
     body.innerHTML = cleanHtml(typeof record.html === 'string' ? record.html : '');
-    article.append(back,title,note,body);
+    article.append(back,title,note);
+    if (labels.length) article.append(topicLine);
+    article.append(body);
     const href = sourceHref(record.url);
     if (href) {
       const source = document.createElement('p');
@@ -182,12 +212,36 @@ import PageIntro from '../../components/PageIntro.astro';
   }
 
   search.addEventListener('input', showList);
-  fetch(dataPath).then((response) => {
-    if (!response.ok) throw new Error('archive-fetch-failed');
-    return response.json();
-  }).then((data: {records?: ArchiveRecord[]}) => {
+  topicSelect.addEventListener('change', showList);
+  Promise.all([
+    fetch(dataPath).then((response) => {
+      if (!response.ok) throw new Error('archive-fetch-failed');
+      return response.json();
+    }),
+    fetch('/archive-topics.json').then((response) => {
+      if (!response.ok) throw new Error('archive-topics-fetch-failed');
+      return response.json();
+    }),
+  ]).then(([data, topicData]: [
+    {records?: ArchiveRecord[]},
+    {schemaVersion?: number; topics?: ArchiveTopic[]; records?: Array<{url?: string; topicIds?: string[]}>}
+  ]) => {
     if (!Array.isArray(data.records) || data.records.length !== 63) throw new Error('archive-shape-invalid');
+    if (topicData.schemaVersion !== 1 || !Array.isArray(topicData.topics) || !Array.isArray(topicData.records)) {
+      throw new Error('archive-topics-shape-invalid');
+    }
     records = data.records;
+    topics = topicData.topics;
+    recordTopics = new Map(topicData.records.map((record) => [record.url ?? '', record.topicIds ?? []]));
+    if (records.some((record) => typeof record.url !== 'string' || !recordTopics.has(record.url))) {
+      throw new Error('archive-topics-incomplete');
+    }
+    for (const topic of topics) {
+      const option = document.createElement('option');
+      option.value = topic.id;
+      option.textContent = topic.label;
+      topicSelect.append(option);
+    }
     const indexParam = new URLSearchParams(location.search).get('id');
     if (indexParam !== null && /^\d+$/.test(indexParam)) showArticle(Number(indexParam));
     else showList();
@@ -202,7 +256,10 @@ import PageIntro from '../../components/PageIntro.astro';
   .archive-notice { padding: 1rem 1.2rem; border: 1px solid var(--line, #d8cbb8); border-left: 4px solid var(--accent, #8b5a68); border-radius: .75rem; background: var(--surface-soft, #f8f3ec); line-height: 1.65; }
   .archive-controls { display: grid; gap: .55rem; margin: 2rem 0 1.2rem; max-width: 36rem; }
   .archive-controls label { font-weight: 650; }
-  .archive-controls input { width: 100%; padding: .85rem 1rem; border: 1px solid var(--line, #cdbfae); border-radius: .65rem; background: var(--surface, #fffdfa); color: inherit; font: inherit; }
+  .archive-controls input, .archive-controls select { width: 100%; padding: .85rem 1rem; border: 1px solid var(--line, #cdbfae); border-radius: .65rem; background: var(--surface, #fffdfa); color: inherit; font: inherit; }
+  .archive-controls select:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: 3px; }
+  .archive-topic-list { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .archive-topic { padding: .2rem .5rem; border: 1px solid var(--line, #d8cbb8); border-radius: 999px; color: var(--muted, #5c514b); font-size: .78rem; font-weight: 500; }
   .archive-controls input:focus-visible, .archive-card:focus-visible, .archive-back:focus-visible, .archive-source a:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: 3px; }
   .archive-count { margin: 0; color: var(--muted, #5c514b); }
   .archive-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .85rem; }
@@ -213,6 +270,7 @@ import PageIntro from '../../components/PageIntro.astro';
   .archive-article { max-width: 54rem; }
   .archive-article > h2 { margin: 1.25rem 0; font-size: clamp(1.7rem,4vw,2.5rem); line-height: 1.2; }
   .archive-back { display: inline-block; margin-bottom: 1rem; }
+  .archive-detail-topics { margin: 0 0 1rem; color: var(--muted, #5c514b); font-size: .95rem; }
   .archive-body { margin-top: 1.5rem; overflow-wrap: anywhere; line-height: 1.75; }
   .archive-body img { display: block; width: auto; height: auto; max-width: 100%; max-height: 42rem; margin: 1rem auto; object-fit: contain; }
   .archive-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
