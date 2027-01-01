@@ -10,6 +10,21 @@ import { sourceLinks } from '../../content/site';
     title="Galerie"
     lead="Fotoreportáže zachované na původním webu Hlas Dokořán. Každý záznam nese datum a odkazuje na původní album."
   />
+  <section class="section" aria-labelledby="gallery-photos-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <p class="eyebrow">OBNOVENÉ ORIGINÁLY</p>
+        <h2 id="gallery-photos-title">Fotografie z archivu</h2>
+        <p class="lead">První snímky obnovené z původního webu. Další archivní obrazové materiály postupně doplňujeme; popisy konkrétních událostí připojíme až po jejich spolehlivém přiřazení.</p>
+      </div>
+      <div class="restored-photo-grid">
+        <figure class="restored-photo"><a href="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii"><img src="/assets/5d3ab7a274bda132f0e960bc53d3a167e2a88874acd1a3dc255318abb321d004.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 1" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
+        <figure class="restored-photo"><a href="/assets/5f6d6a5be66b1599af73738852ba5c07d412c84fd7c386feb8adc6980bc957fa.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii"><img src="/assets/5f6d6a5be66b1599af73738852ba5c07d412c84fd7c386feb8adc6980bc957fa.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 2" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
+        <figure class="restored-photo"><a href="/assets/66296ec6b9e4954846efe9e6f3d3ff07852cabf6efdcd27ac8283a611c347535.png" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii"><img src="/assets/66296ec6b9e4954846efe9e6f3d3ff07852cabf6efdcd27ac8283a611c347535.png" alt="Fotografie z původního archivu Hlas Dokořán, snímek 3" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
+        <figure class="restored-photo"><a href="/assets/8fa4027762e8ce625617a76c0c5f814ea71c5c073c2a1935ca36edbe087b7bd9.jpg" target="_blank" rel="noopener noreferrer" aria-label="Otevřít archivní fotografii"><img src="/assets/8fa4027762e8ce625617a76c0c5f814ea71c5c073c2a1935ca36edbe087b7bd9.jpg" alt="Fotografie z původního archivu Hlas Dokořán, snímek 4" loading="lazy" decoding="async" /></a><figcaption>Původní archiv Hlas Dokořán</figcaption></figure>
+      </div>
+    </div>
+  </section>
   <section class="section" aria-labelledby="gallery-albums-title">
     <div class="wrap">
       <div class="section-heading">
@@ -51,3 +66,12 @@ import { sourceLinks } from '../../content/site';
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .restored-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.2rem; }
+  .restored-photo { margin: 0; border: 1px solid var(--line, #d8cbb8); border-radius: .85rem; overflow: hidden; background: var(--surface, #fffdfa); }
+  .restored-photo a { display: block; }
+  .restored-photo a:focus-visible { outline: 3px solid var(--accent, #8b5a68); outline-offset: -3px; }
+  .restored-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #f5f0e7; }
+  .restored-photo figcaption { padding: .7rem .9rem; font-size: .9rem; }
+</style>
