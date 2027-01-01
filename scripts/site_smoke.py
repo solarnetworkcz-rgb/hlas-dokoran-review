@@ -100,6 +100,12 @@ with sync_playwright() as p:
     assert page.get_by_role("heading", name="Archiv Hlasu Dokořán").count() == 1
     assert page.locator("#archive-count").inner_text() == "63 původních záznamů"
     assert page.locator("#archive-results a.archive-card").count() == 63, "all 63 original records must be discoverable"
+    assert page.get_by_role("combobox", name="Zobrazit téma").locator("option").count() == 8, "all seven curated archive topics must load"
+    page.locator("#archive-topic").select_option("events")
+    event_count = page.locator("#archive-results a.archive-card").count()
+    assert 0 < event_count < 63, "topic filter must narrow the archive"
+    page.locator("#archive-topic").select_option("")
+    assert page.locator("#archive-results a.archive-card").count() == 63, "clearing the topic filter must restore all records"
     first_archive_link = page.locator("#archive-results a.archive-card").first
     first_archive_link.click()
     assert page.locator("#archive-article").is_visible(), "archive card must open its record"
