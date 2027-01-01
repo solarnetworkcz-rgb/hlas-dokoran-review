@@ -204,6 +204,34 @@ with sync_playwright() as p:
     page.goto(BASE_URL + "/archiv/?id=999", wait_until="domcontentloaded")
     assert page.get_by_text("Tento záznam v archivu není.").count() == 1
 
+    # Retain all original YouTube links, but never request remote media during
+    # this check. Only the local static build is loaded; no video is played.
+    media_records = {1: 4, 5: 4, 8: 3, 9: 3, 10: 14, 14: 2, 15: 1, 16: 3,
+                     19: 20, 20: 13, 24: 2, 34: 5, 36: 9}
+    media_page = browser.new_page(viewport={"width": 1280, "height": 900}, service_workers="block")
+    try:
+        from urllib.parse import urlsplit
+        local_origin = urlsplit(BASE_URL)
+        def local_only(route):
+            target = urlsplit(route.request.url)
+            if (target.scheme, target.netloc) == (local_origin.scheme, local_origin.netloc):
+                route.continue_()
+            else:
+                route.abort()
+        media_page.route("**/*", local_only)
+        for record_id, expected_count in media_records.items():
+            media_page.goto(BASE_URL + f"/archiv/?id={record_id}", wait_until="domcontentloaded")
+            media_page.locator("#archive-article").wait_for(state="visible")
+            counts = media_page.locator("#archive-article a[href]").evaluate_all("""links => {
+              const video = links.map(a => new URL(a.href)).filter(url => url.hostname === 'www.youtube.com');
+              return { total: video.length, https: video.filter(url => url.protocol === 'https:').length };
+            }""")
+            if counts != {"total": expected_count, "https": expected_count}:
+                raise RuntimeError(f"record {record_id}: expected {expected_count} HTTPS YouTube links, got {counts}")
+        print("PASS: preserved all 83 original YouTube references across 13 records as HTTPS; no remote playback or fetch")
+    finally:
+        media_page.close()
+
     # Keep text-search regression coverage on a neutral, route-intercepted index.
     synthetic_topics = [
         {"id": f"synthetic-topic-{number}", "label": f"Synthetic topic {number}"}
