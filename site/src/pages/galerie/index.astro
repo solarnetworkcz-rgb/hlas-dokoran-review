@@ -156,7 +156,7 @@ const photoCount = gallerySourceGroups.reduce((count, group) => count + group.as
     img.src = link.getAttribute('href');
     get('caption').textContent = figure.querySelector('figcaption').textContent;
     get('count').textContent = (current+1) + ' / ' + photos.length;
-    get('original').href = link.href;
+    get('original').setAttribute('href', link.getAttribute('href'));
     const source = figure.dataset.sourceRecord;
     get('source').hidden = source === undefined;
     if (source !== undefined) get('source').href = '/archiv/?id=' + source;
