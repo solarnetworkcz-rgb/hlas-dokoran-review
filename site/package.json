@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --host 0.0.0.0",
-    "build": "astro build",
+    "build": "astro build && node scripts/filter-public-output.mjs",
     "preview": "astro preview --host 0.0.0.0",
     "check": "astro check",
-    "test": "node --experimental-strip-types --test tests/events.test.mjs tests/css-selector-compatibility.test.mjs tests/archive.test.mjs"
+    "test": "node --experimental-strip-types --test tests/events.test.mjs tests/css-selector-compatibility.test.mjs tests/archive.test.mjs tests/public-output-filter.test.mjs"
   },
   "dependencies": {
     "astro": "7.5.2"
