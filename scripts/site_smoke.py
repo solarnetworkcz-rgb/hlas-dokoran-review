@@ -62,6 +62,29 @@ with sync_playwright() as p:
             if link["fragment"]:
                 fragment_targets.add((link["path"] or "/", link["query"], link["fragment"]))
 
+    # Each explicitly approved restored original must be present and decode,
+    # including images below the initial viewport, without a remote fallback.
+    page.goto(BASE_URL + "/galerie/", wait_until="domcontentloaded")
+    images = page.locator(".restored-photo img")
+    if images.count() != 22:
+        raise RuntimeError(f"expected 22 restored originals, got {images.count()}")
+    refs = images.evaluate_all("images => images.map(img => img.getAttribute('src'))")
+    if len(set(refs)) != 22 or any(not ref or not ref.startswith("/assets/") for ref in refs):
+        raise RuntimeError("restored originals must be unique local assets")
+    for image in images.all():
+        image.scroll_into_view_if_needed()
+        decoded = image.evaluate("""async img => {
+          try { await img.decode(); } catch { return false; }
+          const anchor = img.closest("a");
+          return img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 &&
+            new URL(img.currentSrc).origin === location.origin && anchor &&
+            new URL(anchor.href).pathname === new URL(img.currentSrc).pathname &&
+            Boolean(img.alt.trim());
+        }""")
+        if not decoded:
+            raise RuntimeError("a restored original did not decode or its link/alt failed")
+    print("PASS: 22 unique restored local originals decoded; original link and alt verified")
+
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     nav = page.get_by_role("navigation", name="Hlavní navigace")
     primary_links = nav.locator(":scope > a")
