@@ -116,8 +116,11 @@ import PageIntro from '../../components/PageIntro.astro';
     results.hidden = false;
     results.replaceChildren();
     const term = search.value.trim().toLocaleLowerCase('cs-CZ');
-    const matches = records.map((record,index) => ({record,index})).filter(({record}) =>
-      typeof record.title === 'string' && record.title.toLocaleLowerCase('cs-CZ').includes(term));
+    const matches = records.map((record,index) => ({record,index})).filter(({record}) => {
+      const title = typeof record.title === 'string' && record.title.trim()
+        ? record.title.trim() : 'Původní záznam bez názvu';
+      return title.toLocaleLowerCase('cs-CZ').includes(term);
+    });
     for (const {record,index} of matches) results.append(makeCard(record,index));
     count.textContent = term
       ? `${matches.length} z ${records.length} článků`
@@ -133,6 +136,16 @@ import PageIntro from '../../components/PageIntro.astro';
   function showArticle(index: number) {
     const record = records[index];
     if (!record) {
+      results.hidden = true;
+      article.hidden = false;
+      article.replaceChildren();
+      const back = document.createElement('a');
+      back.className = 'archive-back';
+      back.href = '/archiv/';
+      back.textContent = '← Zpět do archivu';
+      const message = document.createElement('p');
+      message.textContent = 'Tento záznam v archivu není. Vyberte prosím článek ze seznamu.';
+      article.append(back, message);
       count.textContent = 'Záznam nebyl nalezen.';
       return;
     }
