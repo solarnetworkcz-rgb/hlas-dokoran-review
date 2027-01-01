@@ -28,6 +28,9 @@ import PageIntro from '../../components/PageIntro.astro';
 </BaseLayout>
 
 <script>
+  import { archiveDestinations, archiveCrossLinks } from '../../content/archive-destinations';
+  import { galleryCategories } from '../../content/gallery-source-groups';
+  import { footerNavigation } from '../../content/site';
   import { resolveVerifiedArchiveImageSrc } from '../../lib/archive-image-source.ts';
   import { resolveArchiveHref } from '../../lib/archive-link-source.ts';
   import { restoredFullImageLinks, restoredThumbnailSources } from '../../content/full-size-originals';
@@ -225,6 +228,50 @@ import PageIntro from '../../components/PageIntro.astro';
     }
   }
 
+  function archiveContextNavigation(index: number): HTMLElement | null {
+    const home = archiveDestinations.find(group => group.entries.some(entry => entry.id === index));
+    if (!home) return null;
+    const nav = document.createElement('nav');
+    nav.className = 'archive-context-navigation';
+    nav.setAttribute('aria-label', 'Související části webu');
+    const label = document.createElement('p');
+    label.className = 'archive-context-navigation-title';
+    label.textContent = 'Tento záznam patří do: ' + home.section;
+    nav.append(label);
+    const list = document.createElement('ul');
+    function appendLink(href: string, text: string, role: 'home' | 'gallery' | 'related') {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.setAttribute('href', href);
+      link.setAttribute('data-archive-' + role, String(index));
+      link.textContent = text;
+      row.append(link);
+      list.append(row);
+    }
+    const routeLabel = (route: string) => footerNavigation.find(item => item.href === route)?.label ?? 'Příslušná část';
+    appendLink(home.route + '#archive-context-title', '← ' + routeLabel(home.route) + ' · původní texty', 'home');
+    const seenRoutes = new Set([home.route]);
+    for (const related of archiveCrossLinks) {
+      if (!seenRoutes.has(related.route) && related.entries.some(entry => entry.id === index)) {
+        appendLink(related.route + '#archive-context-title', 'Také: ' + routeLabel(related.route), 'related');
+        seenRoutes.add(related.route);
+      }
+    }
+    // Link only the first matching part of each exact source group. A photo
+    // recorded in more than one source can match a second group.
+    const seenRecords = new Set<number>();
+    for (const category of galleryCategories) {
+      for (const group of category.groups) {
+        const isMatch = group.recordId === index || group.assets.some(asset => asset.sourceIds.includes(index));
+        if (!isMatch || seenRecords.has(group.recordId)) continue;
+        seenRecords.add(group.recordId);
+        appendLink('/galerie/#gallery-source-' + group.recordId + '-' + group.part, 'Snímky a podklady · ' + group.title, 'gallery');
+      }
+    }
+    nav.append(list);
+    return nav;
+  }
+
   async function showArticle(index: number) {
     const generation = archiveView.advance();
     const record = records[index];
@@ -279,6 +326,8 @@ import PageIntro from '../../components/PageIntro.astro';
         body.innerHTML = cleanHtml(detail.html);
         article.replaceChildren(back,title,note);
         if (labels.length) article.append(topicLine);
+        const contextualNavigation = archiveContextNavigation(index);
+        if (contextualNavigation) article.append(contextualNavigation);
         article.append(body);
         const href = sourceHref(detail.url);
         if (href) {
@@ -364,6 +413,11 @@ import PageIntro from '../../components/PageIntro.astro';
   .archive-article > h2 { margin: 1.25rem 0; font-size: clamp(1.7rem,4vw,2.5rem); line-height: 1.2; }
   .archive-back { display: inline-block; margin-bottom: 1rem; }
   .archive-detail-topics { margin: 0 0 1rem; color: var(--muted, #5c514b); font-size: .95rem; }
+  .archive-wrap :global(.archive-context-navigation) { border:1px solid var(--line,#d8cbb8); border-radius:.85rem; padding:1rem 1.15rem; background:var(--surface,#fffdfa); margin:1.2rem 0; }
+  .archive-wrap :global(.archive-context-navigation-title) { font-weight:650; margin:0 0 .45rem; }
+  .archive-wrap :global(.archive-context-navigation ul) { list-style:none; margin:0; padding:0; display:grid; gap:.3rem; }
+  .archive-wrap :global(.archive-context-navigation a) { display:block; min-height:44px; padding:.55rem 0; color:inherit; text-decoration:underline; text-underline-offset:.2em; overflow-wrap:anywhere; }
+  .archive-wrap :global(.archive-context-navigation a:focus-visible) { outline:3px solid var(--accent,#8b5a68); outline-offset:3px; }
   .archive-body { margin-top: 1.5rem; overflow-wrap: anywhere; line-height: 1.75; }
   .archive-body img { display: block; width: auto; height: auto; max-width: 100%; max-height: 42rem; margin: 1rem auto; object-fit: contain; }
   .archive-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
