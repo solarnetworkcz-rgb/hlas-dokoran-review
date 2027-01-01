@@ -148,6 +148,69 @@ with sync_playwright() as p:
     page.goto(BASE_URL + "/archiv/?id=999", wait_until="domcontentloaded")
     assert page.get_by_text("Tento záznam v archivu není.").count() == 1
 
+    # Keep text-search regression coverage on a neutral, route-intercepted index.
+    synthetic_topics = [
+        {"id": f"synthetic-topic-{number}", "label": f"Synthetic topic {number}"}
+        for number in range(1, 8)
+    ]
+    synthetic_archive_index = {
+        "schemaVersion": 1,
+        "recordCount": 63,
+        "topics": synthetic_topics,
+        "records": [
+            {
+                "id": index,
+                "title": "Synthetic target record" if index == 0 else f"Synthetic record {index}",
+                "url": f"https://example.invalid/record/{index}",
+                "topicIds": [],
+                "kind": "text",
+            }
+            for index in range(63)
+        ],
+    }
+    synthetic_index_hits = []
+    synthetic_page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        def fulfill_synthetic_archive_index(route):
+            synthetic_index_hits.append(True)
+            route.fulfill(status=200, json=synthetic_archive_index)
+
+        synthetic_page.route("**/archive-index.json", fulfill_synthetic_archive_index)
+        synthetic_page.goto(BASE_URL + "/archiv/", wait_until="domcontentloaded")
+        synthetic_page.wait_for_function(
+            "document.querySelector('#archive-count')?.textContent === '63 původních záznamů'"
+        )
+        if len(synthetic_index_hits) != 1:
+            raise RuntimeError("synthetic archive index fixture was not used exactly once")
+
+        search = synthetic_page.locator("#archive-query")
+        search.fill("SYNTHETIC TARGET")
+        synthetic_page.wait_for_function(
+            "document.querySelectorAll('#archive-results a.archive-card').length === 1"
+        )
+        if synthetic_page.locator("#archive-results a.archive-card").count() != 1:
+            raise RuntimeError("synthetic text search must return one matching card")
+        if synthetic_page.locator("#archive-results a.archive-card h2").inner_text() != "Synthetic target record":
+            raise RuntimeError("synthetic text search returned the wrong card")
+
+        search.fill("synthetic-no-match-sentinel")
+        synthetic_page.wait_for_function(
+            "document.querySelector('.archive-empty') !== null"
+        )
+        if synthetic_page.locator("#archive-results a.archive-card").count() != 0:
+            raise RuntimeError("synthetic no-match search must return zero cards")
+        if synthetic_page.locator(".archive-empty").inner_text() != "Nenašli jsme žádný článek s tímto názvem.":
+            raise RuntimeError("synthetic no-match state must be visible")
+
+        search.fill("")
+        synthetic_page.wait_for_function(
+            "document.querySelectorAll('#archive-results a.archive-card').length === 63"
+        )
+        if synthetic_page.locator("#archive-results a.archive-card").count() != 63:
+            raise RuntimeError("clearing synthetic text search must restore all 63 cards")
+    finally:
+        synthetic_page.close()
+
     for theme, label in THEMES.items():
         response = page.goto(BASE_URL + f"/?style={theme}", wait_until="domcontentloaded")
         assert response and response.status == 200, f"direct {theme} style URL must return HTTP 200"

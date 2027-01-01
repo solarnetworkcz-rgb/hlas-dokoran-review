@@ -34,7 +34,52 @@ jobs:
               site/dist/theta-healing/index.html; do
               test -f "$path" || { echo "Missing generated route: $path"; exit 1; }
             done
+      - run:
+          name: Audit locked dependencies
+          command: npm audit --audit-level=high
+          working_directory: site
+
+  browser-qa:
+    docker:
+      - image: cimg/node:24.22.0
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Install locked site dependencies and build
+          command: |
+            node --version
+            npm --version
+            npm ci --no-audit --no-fund
+            npm run build
+          working_directory: site
+      - run:
+          name: Install isolated Python and pinned Chromium test tooling
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends python3-venv libatomic1
+            python3 -m venv ~/hlas-qa-venv
+            ~/hlas-qa-venv/bin/python -m pip install playwright==1.66.1
+            ~/hlas-qa-venv/bin/python -m playwright install --with-deps chromium
+            ~/hlas-qa-venv/bin/python -m playwright --version
+            python3 --version
+      - run:
+          name: Start isolated static site on loopback only
+          command: python3 -m http.server 8766 --bind 127.0.0.1 --directory site/dist
+          background: true
+      - run:
+          name: Browser smoke and WCAG automated checks
+          command: |
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent --output /dev/null http://127.0.0.1:8766/; then break; fi
+              sleep 1
+            done
+            curl --fail --silent --output /dev/null http://127.0.0.1:8766/
+            SITE_SMOKE_URL=http://127.0.0.1:8766 ~/hlas-qa-venv/bin/python scripts/site_smoke.py
+            SITE_SMOKE_URL=http://127.0.0.1:8766 ~/hlas-qa-venv/bin/python scripts/site_a11y.py
+
 workflows:
   verify:
     jobs:
       - verify-site
+      - browser-qa
