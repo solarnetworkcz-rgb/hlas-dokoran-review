@@ -1,0 +1,40 @@
+version: 2.1
+
+jobs:
+  verify-site:
+    docker:
+      - image: cimg/node:24.22.0
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Install locked site dependencies
+          command: npm ci --no-audit --no-fund
+          working_directory: site
+      - run:
+          name: Run tests, type check, and static build
+          command: |
+            npm test
+            npm run check
+            npm run build
+          working_directory: site
+      - run:
+          name: Confirm every generated route exists
+          command: |
+            for path in \
+              site/dist/index.html \
+              site/dist/404.html \
+              site/dist/akce/index.html \
+              site/dist/archiv/index.html \
+              site/dist/galerie/index.html \
+              site/dist/hudba/index.html \
+              site/dist/kontakt/index.html \
+              site/dist/o-mne/index.html \
+              site/dist/prace-s-hlasem/index.html \
+              site/dist/theta-healing/index.html; do
+              test -f "$path" || { echo "Missing generated route: $path"; exit 1; }
+            done
+workflows:
+  verify:
+    jobs:
+      - verify-site
