@@ -12,6 +12,7 @@ ROUTES = [
     "/hudba/",
     "/theta-healing/",
     "/galerie/",
+    "/archiv/",
     "/kontakt/",
     "/404.html",
 ]
@@ -68,7 +69,7 @@ with sync_playwright() as p:
     assert nav_targets == ["/o-mne/", "/prace-s-hlasem/", "/akce/", "/hudba/", "/kontakt/"], f"navigation route mismatch: {nav_targets}"
     footer_nav = page.get_by_role("navigation", name="Všechny stránky")
     footer_targets = footer_nav.locator("a").evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
-    assert set(footer_targets) == set(ROUTES[:8]), f"footer route mismatch: {footer_targets}"
+    assert set(footer_targets) == set(ROUTES[:9]), f"footer route mismatch: {footer_targets}"
     offer_headings = page.locator(".offer-card h3").all_text_contents()
     assert offer_headings == [
         "Individuální práce s hlasem",
@@ -94,6 +95,17 @@ with sync_playwright() as p:
     assert page.locator(":focus").inner_text() == "Přeskočit na obsah"
     assert page.get_by_role("heading", name="Objevte svůj hlas. Otevřete svůj svět.").count() == 1
     assert page.get_by_text("žádná potvrzená budoucí akce").count() == 1
+
+    page.goto(BASE_URL + "/archiv/", wait_until="domcontentloaded")
+    assert page.get_by_role("heading", name="Archiv Hlasu Dokořán").count() == 1
+    assert page.locator("#archive-count").inner_text() == "63 původních záznamů"
+    assert page.locator("#archive-results a.archive-card").count() == 63, "all 63 original records must be discoverable"
+    first_archive_link = page.locator("#archive-results a.archive-card").first
+    first_archive_link.click()
+    assert page.locator("#archive-article").is_visible(), "archive card must open its record"
+    assert page.get_by_role("link", name="← Zpět do archivu").count() == 1
+    page.goto(BASE_URL + "/archiv/?id=999", wait_until="domcontentloaded")
+    assert page.get_by_text("Tento záznam v archivu není.").count() == 1
 
     for theme, label in THEMES.items():
         response = page.goto(BASE_URL + f"/?style={theme}", wait_until="domcontentloaded")
