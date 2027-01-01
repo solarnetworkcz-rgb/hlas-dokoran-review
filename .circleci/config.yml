@@ -20,7 +20,7 @@ jobs:
           name: Exercise CSS selector compatibility
           working_directory: site
           command: |
-            node --input-type=module <<'JS'
+            node --input-type=module \<<'JS'
             import { optimize } from 'svgo';
             import assert from 'node:assert/strict';
             const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>.probe > rect { fill: red }</style><g class="probe"><rect width="8" height="8"/></g></svg>';
