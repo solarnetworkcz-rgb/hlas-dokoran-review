@@ -357,7 +357,8 @@ with sync_playwright() as p:
     no_js_secondary = no_js_page.locator("details.main-nav-more")
     no_js_secondary.locator("summary").press("Enter")
     assert no_js_secondary.evaluate("element => element.open"), "native secondary disclosure must work without JavaScript"
-    assert no_js_secondary.locator("ul a").count() == 3, "all secondary destinations must remain in the no-JS document"
+    assert no_js_secondary.locator("ul a").evaluate_all("(links) => links.map(a => a.getAttribute('href'))") == ["/archiv/", "/theta-healing/"], "both secondary destinations must remain in the no-JS document"
+    assert no_js_page.get_by_role("navigation", name="Hlavní navigace").locator('a[href="/galerie/"]').count() == 1, "gallery must be directly reachable without JavaScript"
     no_js_page.close()
 
     assert not errors, f"browser console errors: {errors}"
