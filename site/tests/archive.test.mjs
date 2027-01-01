@@ -19,3 +19,25 @@ test('pinned original archive keeps all 63 unique source records', async () => {
     assert.match(record.url, /^https?:\/\/hlasdokoran\.blogspot\.com\//);
   }
 });
+
+test('curated topic index covers every original record with known topic IDs', async () => {
+  const [archiveBytes, topicBytes] = await Promise.all([
+    readFile(snapshot),
+    readFile(new URL('../public/archive-topics.json', import.meta.url)),
+  ]);
+  const archive = JSON.parse(archiveBytes.toString('utf8'));
+  const index = JSON.parse(topicBytes.toString('utf8'));
+  assert.equal(index.schemaVersion, 1);
+  assert.equal(index.records.length, archive.records.length);
+  const topicIds = new Set(index.topics.map((topic) => topic.id));
+  const byUrl = new Map(index.records.map((record) => [record.url, record.topicIds]));
+  assert.equal(byUrl.size, archive.records.length);
+  for (const record of archive.records) {
+    const ids = byUrl.get(record.url);
+    assert.ok(Array.isArray(ids) && ids.length > 0, `missing topic mapping for ${record.url}`);
+    assert.ok(ids.every((id) => topicIds.has(id)), `unknown topic ID for ${record.url}`);
+  }
+  for (const record of index.records) {
+    assert.ok(archive.records.some((source) => source.url === record.url), `unmatched topic URL ${record.url}`);
+  }
+});
