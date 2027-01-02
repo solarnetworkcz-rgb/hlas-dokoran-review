@@ -12,7 +12,7 @@
   - Práce s hlasem — Mon při setkání Kruhu Znění: `site/src/pages/prace-s-hlasem/index.astro`, `/assets/28f088141a4dfbd069e531d2f51fd0aaa3f417f51bd97f1d3b783601c418c323.jpg`.
   - Hudba — původní obrazový materiál alba Volám Světlem: `site/src/pages/hudba/index.astro`, `/assets/b3d066f15d75483c9a8f3ce3a22eb599390f3e8bd57a03bfbce6b3d55a528cd0.jpg`.
 - **Facebook fotografie:** samostatný draft PR #6 eviduje 27 permalinků, ale žádný ověřený originální soubor. Při veřejné kontrole stránka po odmítnutí volitelných cookies skončila na formuláři k přihlášení; obsah fotografií nebyl dostupný. Nic z těchto odkazů nebylo přidáno do webu.
-- **Přejímka:** další fotografie ani obsah nabídky už nepotřebují technickou přípravu. Zbývá zákaznická obsahová kontrola. Před případným použitím Facebook fotografií je nutné ověřit originály, zdroj, souhlas a práva; produkční vydání zůstává oddělené.
+- **Přejímka:** čtyři vybrané fotografie jsou už začleněné. Starší audit eviduje 119 obnovených ze 121 unikátních obrazových originálů Bloggeru; dva originály zůstávají nevyřešené a aktuální větev neobsahuje jejich jednoznačné přiřazení ke zdrojům. Nejsou nahrazené odhadem. Dále zbývá zákaznická obsahová kontrola. Před použitím Facebook fotografií je nutné ověřit originály, zdroj, souhlas a práva; produkční vydání zůstává oddělené.
 
 Níže uvedený text je historický stav z 20. 12. 2026 a jeho testy se vztahují pouze k tehdy uvedeným SHA.
 
