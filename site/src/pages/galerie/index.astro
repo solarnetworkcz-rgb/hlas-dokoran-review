@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
+import Notice from '../../components/Notice.astro';
 import { sourceLinks } from '../../content/site';
 import { galleryCategories } from '../../content/gallery-source-groups';
 import RelatedArchiveContent from '../../components/RelatedArchiveContent.astro';
@@ -40,6 +41,11 @@ const photoCount = galleryCategories.reduce((count, category) => count + categor
       {galleryCategories.map((category, categoryIndex) => (
         <section class="gallery-category" id={`galerie-${category.slug}`} aria-labelledby={`galerie-${category.slug}-title`}>
           <div class="section-heading"><h3 id={`galerie-${category.slug}-title`}>{category.title}</h3><p class="lead">{category.lead}</p></div>
+          {category.slug === 'dokumenty' && (
+            <Notice>
+              <p>Kontaktní údaje a ceny v těchto podkladech jsou historické a nemusí být aktuální. <a href="/kontakt/">Zobrazit současný kontakt</a>.</p>
+            </Notice>
+          )}
           <div class="gallery-originals-groups">
             {category.groups.map((group, groupIndex) => (
               <details class="gallery-originals-group" id={`gallery-source-${group.recordId}-${group.part}`} open={categoryIndex === 0 && groupIndex === 0}>

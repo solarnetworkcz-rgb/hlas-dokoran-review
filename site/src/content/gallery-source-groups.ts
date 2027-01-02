@@ -969,8 +969,8 @@ export const galleryCategories = [
   },
   {
     "slug": "dokumenty",
-    "title": "Certifikáty a praktické informace",
-    "lead": "Dochované dokumenty, materiály k nástrojům a kontaktní podklady.",
+    "title": "Archivní dokumenty a podklady",
+    "lead": "Dochované certifikáty, dobové informace o nástrojích a původní kontaktní a cenové podklady.",
     "groups": [
       {
         "recordId": 13,
