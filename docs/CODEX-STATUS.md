@@ -2,19 +2,17 @@
 
 ## Aktuální implementační snapshot — 2. 1. 2027
 
-Stav aplikace ověřený na přesném SHA `d220f39d81b574a7223c268d36f24ebab3cf1222` ve větvi `feat/hlas-information-architecture-date-validation-20270101`.
-
-- **PR #5** zůstává otevřený jako draft vůči `feat/mon-akirah-public-site-prototype-20261220`. Poslední aplikační commit je `d220f39d81b574a7223c268d36f24ebab3cf1222`.
-- **Zákaznický náhled:** [hlas-dokoran-zakaznicky-nahled.vercel.app](https://hlas-dokoran-zakaznicky-nahled.vercel.app/), deployment `dpl_Gxg8YHYNNvdnF4z8859Q24U7DHyy`, Vercel READY, neprodukční target, `noindex,nofollow`.
-- **CircleCI na uvedeném SHA:** `verify-site` a `browser-qa` SUCCESS. Živý náhled byl otevřen bez přihlášení; produkce, DNS a Blogger nebyly změněny.
+- **Repo / větev / HEAD:** `solarnetworkcz-rgb/hlas-dokoran-review`, `feat/hlas-information-architecture-date-validation-20270101`, `6434b118bbe1860c63e84c8faebf875b6de81a5e`. Tento commit mění pouze stavovou dokumentaci; aktuální aplikační zdroj je `d220f39d81b574a7223c268d36f24ebab3cf1222`.
+- **PR #5** zůstává otevřený jako draft vůči `feat/mon-akirah-public-site-prototype-20261220`. Nejsou otevřená review vlákna ani podaná review.
+- **Zákaznický náhled:** [hlas-dokoran-zakaznicky-nahled.vercel.app](https://hlas-dokoran-zakaznicky-nahled.vercel.app/), neprodukční, bez přihlášení, `noindex,nofollow`. Galerie v živém náhledu zpřístupňuje 119 dochovaných materiálů ve čtyřech tématech (77 / 28 / 3 / 11), ve skupinách podle zdrojů, s velkým prohlížečem a odkazy k původním záznamům.
+- **CI pro HEAD `6434b118bbe1860c63e84c8faebf875b6de81a5e`:** Vercel SUCCESS; CircleCI `verify-site` a `browser-qa` SUCCESS.
 - **Samostatný výběr fotografií z již začleněných originálů:**
   - Úvod — skupina při společném hlasovém setkání: `site/src/pages/index.astro`, `/assets/59914320f3c6410c2f1281c631bae795ca4c0092ba8d7d712ab50c5fb395a50c.jpg`.
   - O mně — Mon Akirah při zpěvu na scéně: `site/src/pages/o-mne/index.astro`, `/assets/fce9c0df317dd27aee11d5d990d11b5715ce2912608bdf9e46087ce347523d5f.jpg`.
   - Práce s hlasem — Mon při setkání Kruhu Znění: `site/src/pages/prace-s-hlasem/index.astro`, `/assets/28f088141a4dfbd069e531d2f51fd0aaa3f417f51bd97f1d3b783601c418c323.jpg`.
   - Hudba — původní obrazový materiál alba Volám Světlem: `site/src/pages/hudba/index.astro`, `/assets/b3d066f15d75483c9a8f3ce3a22eb599390f3e8bd57a03bfbce6b3d55a528cd0.jpg`.
-- **Galerie:** 119 originálních položek ve čtyřech tématech (77 / 28 / 3 / 11). V živém náhledu jsem ověřil všech osm snímků první hlasové dílny; po načtení lazy miniatur se zobrazily i poslední dvě fotografie.
-- **Další fotografie z Facebooku:** samostatný draft PR #6 inventarizuje 27 odkazů, ale žádný originální soubor zatím není ověřený. Neověřené fotografie proto nejsou součástí webu.
-- **Přejímka:** výběr současných fotografií nevyžaduje další podklady. PR zůstává draft; produkční vydání nadále čeká na samostatnou obsahovou přejímku a výslovný souhlas vlastníka.
+- **Facebook fotografie:** samostatný draft PR #6 eviduje 27 permalinků, ale žádný ověřený originální soubor. Při veřejné kontrole stránka po odmítnutí volitelných cookies skončila na formuláři k přihlášení; obsah fotografií nebyl dostupný. Nic z těchto odkazů nebylo přidáno do webu.
+- **Přejímka:** další fotografie ani obsah nabídky už nepotřebují technickou přípravu. Zbývá zákaznická obsahová kontrola. Před případným použitím Facebook fotografií je nutné ověřit originály, zdroj, souhlas a práva; produkční vydání zůstává oddělené.
 
 Níže uvedený text je historický stav z 20. 12. 2026 a jeho testy se vztahují pouze k tehdy uvedeným SHA.
 
