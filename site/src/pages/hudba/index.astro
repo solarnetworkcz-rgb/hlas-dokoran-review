@@ -26,9 +26,15 @@ import { musicPrograms, musicTracks, sourceLinks } from '../../content/site';
         </details>
         <a class="button" href={sourceLinks.music}>Album, ukázky a dostupnost</a>
       </div>
-      <Notice title="Ukázky a dostupnost">
-        <p>Původní web obsahuje zvukové ukázky a informace o dostupnosti alba. Otevřete původní stránku a poslechněte si ukázky tam.</p>
-      </Notice>
+      <div class="music-media">
+        <figure class="music-original-photo">
+          <img src="/assets/b3d066f15d75483c9a8f3ce3a22eb599390f3e8bd57a03bfbce6b3d55a528cd0.jpg" width="4000" height="3000" alt="Původní obrazový materiál alba Volám Světlem od Mon Akirah." loading="lazy" decoding="async" />
+          <figcaption>Původní obrazový materiál alba Volám Světlem</figcaption>
+        </figure>
+        <Notice title="Ukázky a dostupnost">
+          <p>Původní web obsahuje zvukové ukázky a informace o dostupnosti alba. Otevřete původní stránku a poslechněte si ukázky tam.</p>
+        </Notice>
+      </div>
     </div>
   </section>
   <section class="section section-rose" aria-labelledby="programs-title">
@@ -52,3 +58,7 @@ import { musicPrograms, musicTracks, sourceLinks } from '../../content/site';
   </section>
   <RelatedArchiveContent route="/hudba/" />
 </BaseLayout>
+
+<style>
+.music-media{display:grid;align-content:start;gap:1rem}.music-original-photo{margin:0}.music-original-photo img{display:block;width:100%;max-height:28rem;object-fit:contain;border-radius:var(--radius-panel);background:var(--white);box-shadow:var(--shadow)}.music-original-photo figcaption{margin:.5rem .15rem 0;color:var(--muted);font-size:.875rem}
+</style>
