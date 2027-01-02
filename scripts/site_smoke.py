@@ -107,7 +107,11 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 1280, "height": 900})
     print("PASS: 119 originals (28 direct + 91 full), 27 groups, four topics, exact source record links and mobile fit")
 
-    page.locator(".restored-photo > a").first.click()
+    first_gallery_link = page.locator(".restored-photo > a").first
+    first_gallery_group = first_gallery_link.locator("xpath=ancestor::details[1]")
+    if not first_gallery_group.evaluate("element => element.open"):
+        first_gallery_group.locator("summary").click()
+    first_gallery_link.click()
     dialog = page.locator("#gallery-lightbox")
     dialog.wait_for(state="visible")
     assert dialog.locator("[data-gallery-image]").evaluate("async img => {await img.decode(); return img.naturalWidth > 0 && img.naturalHeight > 0}")
