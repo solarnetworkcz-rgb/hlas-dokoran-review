@@ -107,6 +107,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 1280, "height": 900})
     print("PASS: 119 originals (28 direct + 91 full), 27 groups, four topics, exact source record links and mobile fit")
 
+    page.goto(BASE_URL + "/galerie/", wait_until="domcontentloaded")
     first_gallery_group = page.locator(".gallery-originals-group").first
     if not first_gallery_group.evaluate("element => element.open"):
         first_gallery_group.locator("summary").click()
