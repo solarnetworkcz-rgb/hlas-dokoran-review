@@ -110,7 +110,21 @@ with sync_playwright() as p:
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
     hero_heading = page.locator("#hero-title")
-    hero_lines = hero_heading.evaluate("element => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight))")
+    hero_lines = hero_heading.evaluate("""element => {
+      const range = document.createRange();
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const lineTops = new Set();
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        for (let offset = 0; offset < node.length; offset += 1) {
+          range.setStart(node, offset);
+          range.setEnd(node, offset + 1);
+          const rect = range.getBoundingClientRect();
+          if (rect.width > 0) lineTops.add(Math.round(rect.top));
+        }
+      }
+      return lineTops.size;
+    }""")
     assert hero_lines <= 2, f"desktop hero heading should fit in two lines, got {hero_lines}"
     nav = page.get_by_role("navigation", name="Hlavní navigace")
     primary_links = nav.locator(":scope > a")
