@@ -92,6 +92,16 @@ with sync_playwright() as p:
         if not initially_open:
             group.locator("summary").click()
             assert not group.evaluate("element => element.open")
+    for width in (360, 768, 1440):
+        page.set_viewport_size({"width": width, "height": 850})
+        response = page.goto(BASE_URL + "/?style=original", wait_until="domcontentloaded")
+        assert response and response.status == 200
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{width}px homepage overflow"
+        nav = page.get_by_role("navigation", name="Hlavní navigace")
+        assert all(link.bounding_box()["height"] >= 44 for link in nav.locator(":scope > a").all()), f"{width}px primary navigation targets must be at least 44px"
+        assert nav.locator("details.main-nav-more summary").bounding_box()["height"] >= 44, f"{width}px secondary navigation target must be at least 44px"
+        assert page.locator(".theme-switcher summary").bounding_box()["height"] >= 44, f"{width}px theme control must be at least 44px"
+
     page.set_viewport_size({"width": 320, "height": 800})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "open gallery group must fit at 320px"
     page.set_viewport_size({"width": 1280, "height": 900})
