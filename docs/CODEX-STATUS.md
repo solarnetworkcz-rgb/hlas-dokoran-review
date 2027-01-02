@@ -2,7 +2,7 @@
 
 ## Aktuální implementační snapshot — 2. 1. 2027
 
-- **Repo / větev / HEAD:** `solarnetworkcz-rgb/hlas-dokoran-review`, `feat/hlas-information-architecture-date-validation-20270101`, `6434b118bbe1860c63e84c8faebf875b6de81a5e`. Tento commit mění pouze stavovou dokumentaci; aktuální aplikační zdroj je `d220f39d81b574a7223c268d36f24ebab3cf1222`.
+- **Repo / větev:** `solarnetworkcz-rgb/hlas-dokoran-review`, `feat/hlas-information-architecture-date-validation-20270101`. Aplikační zdrojový stav v tomto snapshotu odpovídá commitu `d220f39d81b574a7223c268d36f24ebab3cf1222`; následné commity `6434b118bbe1860c63e84c8faebf875b6de81a5e` a `e48d1ea8f238da10d19806608447be8dcc136b57` obsahují pouze dokumentační aktualizace.
 - **PR #5** zůstává otevřený jako draft vůči `feat/mon-akirah-public-site-prototype-20261220`. Nejsou otevřená review vlákna ani podaná review.
 - **Zákaznický náhled:** [hlas-dokoran-zakaznicky-nahled.vercel.app](https://hlas-dokoran-zakaznicky-nahled.vercel.app/), neprodukční, bez přihlášení, `noindex,nofollow`. Galerie v živém náhledu zpřístupňuje 119 dochovaných materiálů ve čtyřech tématech (77 / 28 / 3 / 11), ve skupinách podle zdrojů, s velkým prohlížečem a odkazy k původním záznamům.
 - **CI pro HEAD `6434b118bbe1860c63e84c8faebf875b6de81a5e`:** Vercel SUCCESS; CircleCI `verify-site` a `browser-qa` SUCCESS.
