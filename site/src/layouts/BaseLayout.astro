@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import VoiceMark from '../components/VoiceMark.astro';
-import { footerNavigation, navigation, publicEmail, sourceLinks } from '../content/site';
+import { footerNavigation, navigation, publicEmail, secondaryNavigation, sourceLinks } from '../content/site';
 
 interface Props {
   title: string;
@@ -81,10 +81,18 @@ const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : `${title} 
           {navigation.map((item) => (
             <a href={item.href} aria-current={active === item.href ? 'page' : undefined}>{item.label}</a>
           ))}
+          <details class="main-nav-more" open={secondaryNavigation.some((item) => active === item.href)}>
+            <summary>Další</summary>
+            <ul class="main-nav-more__links">
+              {secondaryNavigation.map((item) => (
+                <li><a href={item.href} aria-current={active === item.href ? 'page' : undefined}>{item.label}</a></li>
+              ))}
+            </ul>
+          </details>
         </nav>
       </div>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
@@ -100,7 +108,7 @@ const pageTitle = title === 'Úvod' ? 'Mon Akirah | Hlas Dokořán' : `${title} 
           </nav>
         </div>
         <div class="footer-meta">
-          <p>Pracovní náhled · Texty, kontakt, termíny a média čekají na potvrzení před případnou publikací.</p>
+          <p>Pracovní náhled · Obsah vychází z původního webu; probíhá technická přejímka a obnova médií.</p>
           <div class="footer-meta-links">
             <a href={sourceLinks.home}>Původní web</a>
             <a href="#main">Zpět nahoru</a>

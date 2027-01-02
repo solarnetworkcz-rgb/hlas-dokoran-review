@@ -1,6 +1,6 @@
 export const sourceLinks = {
   home: 'https://hlasdokoran.blogspot.com/',
-  biography: 'https://hlasdokoran.blogspot.com/p/monika-obermajerova-sramlova-nar.html',
+  biography: '/archiv/?id=14',
   individualVoice: 'https://hlasdokoran.blogspot.com/p/blog-page_65.html',
   voiceWorkshop: 'https://hlasdokoran.blogspot.com/p/blog-page_84.html',
   circleOfSound: 'https://hlasdokoran.blogspot.com/p/blog-page_41.html',
@@ -88,18 +88,23 @@ export const musicPrograms = [
 ];
 
 export const navigation = [
-  { href: '/o-mne/', label: 'O mně' },
   { href: '/prace-s-hlasem/', label: 'Práce s hlasem' },
   { href: '/akce/', label: 'Akce' },
   { href: '/hudba/', label: 'Hudba' },
+  { href: '/o-mne/', label: 'O mně' },
+  { href: '/galerie/', label: 'Galerie' },
   { href: '/kontakt/', label: 'Kontakt' },
+];
+
+export const secondaryNavigation = [
+  { href: '/archiv/', label: 'Archiv původních textů' },
+  { href: '/theta-healing/', label: 'Theta Healing' },
 ];
 
 export const footerNavigation = [
   { href: '/', label: 'Úvod' },
   ...navigation,
-  { href: '/theta-healing/', label: 'Theta Healing' },
-  { href: '/galerie/', label: 'Galerie' },
+  ...secondaryNavigation,
 ];
 
 export const publicEmail = 'hlasdokoran@seznam.cz';

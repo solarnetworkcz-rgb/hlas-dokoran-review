@@ -26,6 +26,32 @@ function hasValidCalendarDay(value: string) {
   return day <= monthEnd.getUTCDate();
 }
 
+const pragueClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Prague',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+function hasValidPragueClock(date: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|([+-])(\d{2}):(\d{2}))$/i.exec(date);
+  if (!match) return false;
+  const [, year, month, day, hour, minute, seconds = '00', zone, , offsetHour, offsetMinute] = match;
+  if (Number(hour) > 23 || Number(minute) > 59 || Number(seconds) > 59) return false;
+  if (/^Z$/i.test(zone)) return true;
+  if (Number(offsetHour) > 23 || Number(offsetMinute) > 59) return false;
+  const instant = Date.parse(date);
+  if (!Number.isFinite(instant)) return false;
+  const parts = Object.fromEntries(pragueClock.formatToParts(new Date(instant))
+    .filter((part) => part.type !== 'literal')
+    .map((part) => [part.type, part.value]));
+  return parts.year === year && parts.month === month && parts.day === day &&
+    parts.hour === hour && parts.minute === minute && parts.second === seconds;
+}
 function isPublishedEvent(value: unknown): value is PublicEvent & { status: 'published' } {
   if (!isRecord(value)) return false;
   const date = value.startAt;
@@ -35,6 +61,7 @@ function isPublishedEvent(value: unknown): value is PublicEvent & { status: 'pub
     value.title.trim().length > 0 &&
     typeof date === 'string' &&
     hasValidCalendarDay(date) &&
+    hasValidPragueClock(date) &&
     /(?:Z|[+-]\d{2}:\d{2})$/i.test(date) &&
     Number.isFinite(Date.parse(date)) &&
     value.timezone === 'Europe/Prague' &&

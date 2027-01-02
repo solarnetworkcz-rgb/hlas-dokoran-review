@@ -1,0 +1,29 @@
+---
+import { archiveDestinations, archiveCrossLinks } from '../content/archive-destinations';
+interface Props { route: string }
+const { route } = Astro.props;
+const groups = archiveDestinations.filter(group => group.route === route);
+const related = archiveCrossLinks.filter(group => group.route === route);
+---
+<section class="section archive-context" aria-labelledby="archive-context-title">
+  <div class="wrap">
+    <div class="section-heading">
+      <p class="eyebrow">PŮVODNÍ OBSAH</p>
+      <h2 id="archive-context-title">Podrobnosti a původní texty</h2>
+      <p class="lead">Vyberte si téma. Texty z původního webu jsou zachovány v plném znění; historické termíny, ceny a podmínky si předem ověřte.</p>
+    </div>
+    <div class="context-grid">
+      {groups.map(group => <section class="context-card"><h3>{group.section}</h3><ul>{group.entries.map(entry => <li><a href={`/archiv/?id=${entry.id}`} data-archive-primary={entry.id}>{entry.title}{entry.id === 6 || entry.id === 25 ? ` · záznam ${entry.id}` : ''}</a></li>)}</ul></section>)}
+      {related.map(group => <section class="context-card"><p class="eyebrow">SOUVISEJÍCÍ</p><h3>{group.section}</h3><ul>{group.entries.map(entry => <li><a href={`/archiv/?id=${entry.id}`}>{entry.title}</a></li>)}</ul></section>)}
+    </div>
+    {route !== "/archiv/" && <p class="action-row"><a class="button button-outline" href="/archiv/">Všechny původní záznamy</a></p>}
+  </div>
+</section>
+<style>
+  .context-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;align-items:start}
+  .context-card {border:1px solid var(--line);border-radius:1rem;background:var(--surface);padding:clamp(1rem,3vw,1.8rem);min-width:0}
+  .context-card h3 {margin-top:0;font-size:1.35rem}
+  .context-card ul {list-style:none;padding:0;margin:0}
+  .context-card li+li {border-top:1px solid var(--line)}
+  .context-card a {display:block;padding:.68rem 0;overflow-wrap:anywhere;line-height:1.5;text-decoration:underline;text-underline-offset:.2em;color:inherit}
+</style>

@@ -13,6 +13,7 @@ ROUTES = [
     "/prace-s-hlasem/",
     "/akce/",
     "/hudba/",
+    "/archiv/",
     "/theta-healing/",
     "/galerie/",
     "/kontakt/",
@@ -44,7 +45,29 @@ with sync_playwright() as p:
                         f"at {', '.join(node['target'])}: {summary}"
                     )
 
+            if route == "/galerie/":
+                page.locator(".restored-photo > a").first.click()
+                page.locator("#gallery-lightbox").wait_for(state="visible")
+                result = page.evaluate("""async () => await axe.run(document, {
+                  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+                })""")
+                for violation in result["violations"]:
+                    for node in violation["nodes"]:
+                        issues.append(f"{route} ({theme}, lightbox): {violation['id']} at {node['target']}")
+                page.locator("[data-gallery-close]").click()
             if route == "/":
+                page.locator(".main-nav-more summary").click()
+                nav_result = page.evaluate("""async () => await axe.run(document, {
+                  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+                })""")
+                for violation in nav_result["violations"]:
+                    for node in violation["nodes"]:
+                        summary = node.get("failureSummary") or violation["help"]
+                        issues.append(
+                            f"{route} (secondary navigation open): {violation['id']} ({violation['impact']}) "
+                            f"at {', '.join(node['target'])}: {summary}"
+                        )
+                page.locator(".main-nav-more summary").click()
                 page.locator(".theme-switcher summary").click()
                 open_result = page.evaluate("""async () => await axe.run(document, {
                   runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }

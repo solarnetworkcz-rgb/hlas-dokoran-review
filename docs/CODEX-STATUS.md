@@ -1,5 +1,23 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
+## Aktuální implementační snapshot — 2. 1. 2027
+
+- **Repo / větev:** `solarnetworkcz-rgb/hlas-dokoran-review`, `feat/hlas-information-architecture-date-validation-20270101`. Aplikační zdrojový stav v tomto snapshotu odpovídá commitu `d220f39d81b574a7223c268d36f24ebab3cf1222`; následné commity `6434b118bbe1860c63e84c8faebf875b6de81a5e` a `e48d1ea8f238da10d19806608447be8dcc136b57` obsahují pouze dokumentační aktualizace.
+- **PR #5** zůstává otevřený jako draft vůči `feat/mon-akirah-public-site-prototype-20261220`. Nejsou otevřená review vlákna ani podaná review.
+- **Zákaznický náhled:** [hlas-dokoran-zakaznicky-nahled.vercel.app](https://hlas-dokoran-zakaznicky-nahled.vercel.app/), neprodukční, bez přihlášení, `noindex,nofollow`. Galerie v živém náhledu zpřístupňuje 119 dochovaných materiálů ve čtyřech tématech (77 / 28 / 3 / 11), ve skupinách podle zdrojů, s velkým prohlížečem a odkazy k původním záznamům.
+- **CI pro HEAD `6434b118bbe1860c63e84c8faebf875b6de81a5e`:** Vercel SUCCESS; CircleCI `verify-site` a `browser-qa` SUCCESS.
+- **Samostatný výběr fotografií z již začleněných originálů:**
+  - Úvod — skupina při společném hlasovém setkání: `site/src/pages/index.astro`, `/assets/59914320f3c6410c2f1281c631bae795ca4c0092ba8d7d712ab50c5fb395a50c.jpg`.
+  - O mně — Mon Akirah při zpěvu na scéně: `site/src/pages/o-mne/index.astro`, `/assets/fce9c0df317dd27aee11d5d990d11b5715ce2912608bdf9e46087ce347523d5f.jpg`.
+  - Práce s hlasem — Mon při setkání Kruhu Znění: `site/src/pages/prace-s-hlasem/index.astro`, `/assets/28f088141a4dfbd069e531d2f51fd0aaa3f417f51bd97f1d3b783601c418c323.jpg`.
+  - Hudba — původní obrazový materiál alba Volám Světlem: `site/src/pages/hudba/index.astro`, `/assets/b3d066f15d75483c9a8f3ce3a22eb599390f3e8bd57a03bfbce6b3d55a528cd0.jpg`.
+- **Facebook fotografie:** samostatný draft PR #6 eviduje 27 permalinků, ale žádný ověřený originální soubor. Při veřejné kontrole stránka po odmítnutí volitelných cookies skončila na formuláři k přihlášení; obsah fotografií nebyl dostupný. Nic z těchto odkazů nebylo přidáno do webu.
+- **Přejímka:** čtyři vybrané fotografie jsou už začleněné. Starší audit eviduje 119 obnovených ze 121 unikátních obrazových originálů Bloggeru; dva originály zůstávají nevyřešené a aktuální větev neobsahuje jejich jednoznačné přiřazení ke zdrojům. Nejsou nahrazené odhadem. Dále zbývá zákaznická obsahová kontrola. Před použitím Facebook fotografií je nutné ověřit originály, zdroj, souhlas a práva; produkční vydání zůstává oddělené.
+
+Níže uvedený text je historický stav z 20. 12. 2026 a jeho testy se vztahují pouze k tehdy uvedeným SHA.
+
+## Historický záznam — 20. 12. 2026
+
 Stav ověřený 20. 12. 2026, 21:57 UTC. Nejnovější aplikační změna rozšiřuje browser a přístupnostní kontroly pro tři vizuální styly; je v commitu `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. Audit všech 63 Blogger URL je doložen v `MIGRATION-CONTENT-AUDIT.md` a CSV. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
 
 ## Repo, větev a přejímací hranice

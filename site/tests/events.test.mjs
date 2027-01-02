@@ -40,3 +40,22 @@ test('event dates use the Prague time zone and Czech locale', () => {
   assert.match(label, /pondělí/);
   assert.match(label, /18:00/);
 });
+
+test('Prague offsets, DST gaps and repeated hours are validated before partitioning', () => {
+  const input = [
+    { id: 'summer-ok', startAt: '2027-07-01T18:00:00+02:00' },
+    { id: 'utc-z-ok', startAt: '2027-07-01T18:00:00Z' },
+    { id: 'utc-z-rollover', startAt: '2027-07-01T24:00:00Z' },
+    { id: 'summer-wrong', startAt: '2027-07-01T18:00:00+01:00' },
+    { id: 'spring-gap', startAt: '2027-03-28T02:30:00+01:00' },
+    { id: 'fold-first', startAt: '2027-10-31T02:30:00+02:00' },
+    { id: 'fold-second', startAt: '2027-10-31T02:30:00+01:00' },
+    { id: 'rollover', startAt: '2027-07-01T24:00:00+02:00' },
+    { id: 'no-offset', startAt: '2027-07-01T18:00:00' },
+    { id: 'wrong-zone', startAt: '2027-07-01T18:00:00+02:00', timezone: 'UTC' },
+    { id: 'old', startAt: '2020-07-01T18:00:00+02:00' },
+  ].map((event) => ({ title: event.id, timezone: 'Europe/Prague', status: 'published', ...event }));
+  const { upcoming, archive } = partitionPublishedEvents(input, Date.parse('2027-01-01T00:00:00Z'));
+  assert.deepEqual(upcoming.map((event) => event.id), ['summer-ok', 'utc-z-ok', 'fold-first', 'fold-second']);
+  assert.deepEqual(archive.map((event) => event.id), ['old']);
+});

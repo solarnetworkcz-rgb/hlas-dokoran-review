@@ -1,8 +1,8 @@
 ---
+import RelatedArchiveContent from '../components/RelatedArchiveContent.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OfferCard from '../components/OfferCard.astro';
 import Notice from '../components/Notice.astro';
-import VoiceMark from '../components/VoiceMark.astro';
 import { offers, publicEmail, sourceLinks } from '../content/site';
 import { partitionPublishedEvents } from '../lib/events';
 import eventData from '../../../prototype/content/events.json';
@@ -26,7 +26,7 @@ const { upcoming } = partitionPublishedEvents(eventData);
           <a class="button button-outline" href="/hudba/">Hudba a koncerty</a>
         </div>
       </div>
-      <VoiceMark className="hero-art" />
+      <figure class="home-original-photo"><img src="/assets/59914320f3c6410c2f1281c631bae795ca4c0092ba8d7d712ab50c5fb395a50c.jpg" width="1024" height="683" alt="Skupina lidí při společném setkání v sále" fetchpriority="high" /><figcaption>Fotografie z původní stránky O mně</figcaption></figure>
     </section>
 
     <section class="section offer-section" aria-labelledby="offers-title">
@@ -86,28 +86,39 @@ const { upcoming } = partitionPublishedEvents(eventData);
     </div>
   </section>
 
-  <section class="section section-rose" aria-labelledby="theta-title">
-    <div class="wrap split-layout">
-      <div>
-        <p class="eyebrow">DALŠÍ OBLAST</p>
-        <h2 id="theta-title">Theta Healing</h2>
-        <p class="lead">Ve veřejných materiálech Mon Akirah najdete informace o individuálních setkáních a kurzech. Aktuální podobu nabídky je potřeba ověřit.</p>
-        <a class="text-link" href="/theta-healing/">Více o Theta Healing <span class="link-arrow" aria-hidden="true"></span></a>
-      </div>
-      <Notice title="Jasné vymezení">
-        <p>Theta Healing zde nepředstavujeme jako zdravotní péči ani náhradu lékařské diagnostiky či léčby.</p>
-      </Notice>
-    </div>
-  </section>
-
   <section class="section" aria-labelledby="gallery-title">
     <div class="wrap split-layout">
       <div>
         <p class="eyebrow">FOTOGRAFIE A ZÁZNAMY</p>
         <h2 id="gallery-title">Galerie</h2>
-        <p class="lead">Fotografie a záznamy doplníme po ověření práv a souhlasů. Do té doby tu necháváme prostor skutečným, schváleným snímkům.</p>
+        <p class="lead">Původní web zachovává fotoreportáže z koncertů, koledování a muzikoterapeutických setkání. Prohlédněte si je v galerii; jednotlivé záznamy jsou označené datem.</p>
       </div>
       <a class="button button-outline" href="/galerie/">Prohlédnout galerii</a>
+    </div>
+  </section>
+
+  <section class="section section-rose" aria-labelledby="archive-title">
+    <div class="wrap split-layout">
+      <div>
+        <p class="eyebrow">PŮVODNÍ TEXTY</p>
+        <h2 id="archive-title">Příběh Hlasu Dokořán zůstává zachovaný</h2>
+        <p class="lead">Projděte původní články, pozvánky a záznamy v přehledném archivu. Historické informace jsou označené, aby se nepletly se současnou nabídkou.</p>
+      </div>
+      <a class="button button-outline" href="/archiv/">Procházet archiv článků</a>
+    </div>
+  </section>
+
+  <section class="section section-rose" aria-labelledby="theta-title">
+    <div class="wrap split-layout">
+      <div>
+        <p class="eyebrow">DALŠÍ OBLAST</p>
+        <h2 id="theta-title">Theta Healing</h2>
+        <p class="lead">Původní web popisuje individuální setkání, kurzy a další informace o Theta Healing. Nabídku i související materiály najdete na samostatné stránce.</p>
+        <a class="text-link" href="/theta-healing/">Více o Theta Healing <span class="link-arrow" aria-hidden="true"></span></a>
+      </div>
+      <Notice title="Jasné vymezení">
+        <p>Theta Healing zde nepředstavujeme jako zdravotní péči ani náhradu lékařské diagnostiky či léčby.</p>
+      </Notice>
     </div>
   </section>
 
@@ -122,4 +133,12 @@ const { upcoming } = partitionPublishedEvents(eventData);
       </div>
     </div>
   </section>
+  <RelatedArchiveContent route="/" />
 </BaseLayout>
+
+<style>
+@media (min-width: 761px) { .home-hero .hero-copy h1 { font-size: clamp(2.8rem, 4vw, 3.55rem); } }
+.home-hero {grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem)}
+.home-original-photo{margin:0;min-width:0;align-self:center}.home-original-photo img{width:100%;height:auto;display:block;border-radius:var(--radius-hero);object-fit:contain}.home-original-photo figcaption{font-size:.85rem;margin:.5rem 0 0;color:inherit}
+@media(max-width:760px){.home-hero{grid-template-columns:1fr}.home-original-photo img{max-height:400px}}
+</style>

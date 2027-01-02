@@ -1,4 +1,5 @@
 ---
+import RelatedArchiveContent from '../../components/RelatedArchiveContent.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import Notice from '../../components/Notice.astro';
@@ -52,4 +53,5 @@ const { upcoming, archive } = partitionPublishedEvents(eventData);
       <p class="editorial-note">Původní kalendář může obsahovat termíny, které už proběhly.</p>
     </div>
   </section>
+  <RelatedArchiveContent route="/akce/" />
 </BaseLayout>
