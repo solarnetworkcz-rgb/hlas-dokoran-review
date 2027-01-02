@@ -23,6 +23,20 @@ const photoCount = galleryCategories.reduce((count, category) => count + categor
       <nav class="gallery-category-nav" aria-label="Témata galerie">
         {galleryCategories.map(category => <a class="button button-outline" href={`#galerie-${category.slug}`}>{category.title} · {category.groups.reduce((n, group) => n + group.assets.length, 0)}</a>)}
       </nav>
+      <div class="gallery-featured" aria-label="Vybrané původní fotografie">
+        <a class="gallery-featured__item" href="#galerie-setkani">
+          <img src="/assets/50c67481553da6070ea962bb72cf3697c21fac34ff9d5fa81bc45bac7d3f390c.jpg" width="1600" height="1200" alt="Účastníci při celodenní hlasové dílně Hlas Dokořán." loading="lazy" decoding="async" />
+          <span>Hlasové dílny a setkání</span>
+        </a>
+        <a class="gallery-featured__item" href="#galerie-setkani">
+          <img src="/assets/8b7f8174e6d02b8e01579bdcc6b75d18888a7e204e52e73ae65947c838d21d11.jpg" width="1920" height="1080" alt="Mon Akirah zpívá při koncertním vystoupení." loading="lazy" decoding="async" />
+          <span>Koncerty a společný zpěv</span>
+        </a>
+        <a class="gallery-featured__item" href="#galerie-hudba">
+          <img src="/assets/b3d066f15d75483c9a8f3ce3a22eb599390f3e8bd57a03bfbce6b3d55a528cd0.jpg" width="4000" height="3000" alt="Původní obrazový materiál alba Volám Světlem." loading="lazy" decoding="async" />
+          <span>Hudba · Volám Světlem</span>
+        </a>
+      </div>
       {galleryCategories.map((category, categoryIndex) => (
         <section class="gallery-category" id={`galerie-${category.slug}`} aria-labelledby={`galerie-${category.slug}-title`}>
           <div class="section-heading"><h3 id={`galerie-${category.slug}-title`}>{category.title}</h3><p class="lead">{category.lead}</p></div>
@@ -106,6 +120,11 @@ const photoCount = galleryCategories.reduce((count, category) => count + categor
     </div>
   </dialog>
 </BaseLayout>
+<style>
+.gallery-featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.75rem 0 2.5rem}.gallery-featured__item{display:grid;grid-template-rows:1fr auto;overflow:hidden;border:1px solid var(--card-border);border-radius:var(--radius-card);background:var(--card-background);box-shadow:var(--shadow);text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}.gallery-featured__item:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover)}.gallery-featured__item img{display:block;width:100%;height:clamp(11rem,22vw,18rem);object-fit:cover}.gallery-featured__item:nth-child(3) img{object-fit:contain;background:var(--white)}.gallery-featured__item span{padding:.8rem 1rem;font-weight:700}
+@media(max-width:760px){.gallery-featured{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.gallery-featured__item:last-child{grid-column:1/-1}.gallery-featured__item:last-child img{height:min(60vw,20rem)}.gallery-featured__item img{height:clamp(9rem,37vw,14rem)}}
+@media(max-width:420px){.gallery-featured{grid-template-columns:1fr}.gallery-featured__item:last-child{grid-column:auto}.gallery-featured__item img,.gallery-featured__item:last-child img{height:14rem}}
+</style>
 <script is:inline>
 (() => {
   function openLinkedGroup() {
