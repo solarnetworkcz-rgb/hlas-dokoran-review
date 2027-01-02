@@ -113,7 +113,7 @@ with sync_playwright() as p:
     primary_links = nav.locator(":scope > a")
     assert primary_links.count() == 6, "primary navigation must include six direct links"
     nav_targets = primary_links.evaluate_all("(links) => links.map((link) => new URL(link.href).pathname)")
-    assert nav_targets == ["/o-mne/", "/prace-s-hlasem/", "/akce/", "/hudba/", "/galerie/", "/kontakt/"], f"navigation route mismatch: {nav_targets}"
+    assert nav_targets == ["/prace-s-hlasem/", "/akce/", "/hudba/", "/o-mne/", "/galerie/", "/kontakt/"], f"navigation route mismatch: {nav_targets}"
     secondary = nav.locator("details.main-nav-more")
     assert secondary.count() == 1, "secondary navigation disclosure must exist once"
     assert secondary.locator("summary").inner_text().strip() == "Další"
