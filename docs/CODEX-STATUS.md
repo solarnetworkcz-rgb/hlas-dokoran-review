@@ -1,5 +1,25 @@
 # Implementační status — Mon Akirah / Hlas Dokořán
 
+## Aktuální implementační snapshot — 2. 1. 2027
+
+Stav aplikace ověřený na přesném SHA `d220f39d81b574a7223c268d36f24ebab3cf1222` ve větvi `feat/hlas-information-architecture-date-validation-20270101`.
+
+- **PR #5** zůstává otevřený jako draft vůči `feat/mon-akirah-public-site-prototype-20261220`. Poslední aplikační commit je `d220f39d81b574a7223c268d36f24ebab3cf1222`.
+- **Zákaznický náhled:** [hlas-dokoran-zakaznicky-nahled.vercel.app](https://hlas-dokoran-zakaznicky-nahled.vercel.app/), deployment `dpl_Gxg8YHYNNvdnF4z8859Q24U7DHyy`, Vercel READY, neprodukční target, `noindex,nofollow`.
+- **CircleCI na uvedeném SHA:** `verify-site` a `browser-qa` SUCCESS. Živý náhled byl otevřen bez přihlášení; produkce, DNS a Blogger nebyly změněny.
+- **Samostatný výběr fotografií z již začleněných originálů:**
+  - Úvod — skupina při společném hlasovém setkání: `site/src/pages/index.astro`, `/assets/59914320f3c6410c2f1281c631bae795ca4c0092ba8d7d712ab50c5fb395a50c.jpg`.
+  - O mně — Mon Akirah při zpěvu na scéně: `site/src/pages/o-mne/index.astro`, `/assets/fce9c0df317dd27aee11d5d990d11b5715ce2912608bdf9e46087ce347523d5f.jpg`.
+  - Práce s hlasem — Mon při setkání Kruhu Znění: `site/src/pages/prace-s-hlasem/index.astro`, `/assets/28f088141a4dfbd069e531d2f51fd0aaa3f417f51bd97f1d3b783601c418c323.jpg`.
+  - Hudba — původní obrazový materiál alba Volám Světlem: `site/src/pages/hudba/index.astro`, `/assets/b3d066f15d75483c9a8f3ce3a22eb599390f3e8bd57a03bfbce6b3d55a528cd0.jpg`.
+- **Galerie:** 119 originálních položek ve čtyřech tématech (77 / 28 / 3 / 11). V živém náhledu jsem ověřil všech osm snímků první hlasové dílny; po načtení lazy miniatur se zobrazily i poslední dvě fotografie.
+- **Další fotografie z Facebooku:** samostatný draft PR #6 inventarizuje 27 odkazů, ale žádný originální soubor zatím není ověřený. Neověřené fotografie proto nejsou součástí webu.
+- **Přejímka:** výběr současných fotografií nevyžaduje další podklady. PR zůstává draft; produkční vydání nadále čeká na samostatnou obsahovou přejímku a výslovný souhlas vlastníka.
+
+Níže uvedený text je historický stav z 20. 12. 2026 a jeho testy se vztahují pouze k tehdy uvedeným SHA.
+
+## Historický záznam — 20. 12. 2026
+
 Stav ověřený 20. 12. 2026, 21:57 UTC. Nejnovější aplikační změna rozšiřuje browser a přístupnostní kontroly pro tři vizuální styly; je v commitu `4bc3bd665b7c702dbe1fa344ed4e82e29b8aa375`. Audit všech 63 Blogger URL je doložen v `MIGRATION-CONTENT-AUDIT.md` a CSV. PR #3 zůstává otevřený jako draft; jeho aktuální SHA je autoritativní.
 
 ## Repo, větev a přejímací hranice
