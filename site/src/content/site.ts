@@ -88,10 +88,10 @@ export const musicPrograms = [
 ];
 
 export const navigation = [
-  { href: '/o-mne/', label: 'O mně' },
   { href: '/prace-s-hlasem/', label: 'Práce s hlasem' },
   { href: '/akce/', label: 'Akce' },
   { href: '/hudba/', label: 'Hudba' },
+  { href: '/o-mne/', label: 'O mně' },
   { href: '/galerie/', label: 'Galerie' },
   { href: '/kontakt/', label: 'Kontakt' },
 ];
