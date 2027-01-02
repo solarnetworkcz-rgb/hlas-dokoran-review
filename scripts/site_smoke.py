@@ -109,6 +109,9 @@ with sync_playwright() as p:
     dialog.locator("[data-gallery-close]").click()
 
     page.goto(BASE_URL + "/", wait_until="domcontentloaded")
+    hero_heading = page.locator("#hero-title")
+    hero_lines = hero_heading.evaluate("element => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight))")
+    assert hero_lines <= 2, f"desktop hero heading should fit in two lines, got {hero_lines}"
     nav = page.get_by_role("navigation", name="Hlavní navigace")
     primary_links = nav.locator(":scope > a")
     assert primary_links.count() == 6, "primary navigation must include six direct links"
